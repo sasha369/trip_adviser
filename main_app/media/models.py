@@ -43,8 +43,8 @@ class Media(models.Model):
         blank=True,
         null=True,
     )
-    KIND_CHOICES = [(_("фото"), _("фото")), (_("видео"), _("видео"))]
-    kind = models.CharField(max_length=20, choices=KIND_CHOICES, default=_("фото"))
+    KIND_CHOICES = [("photo", _("фото")), ("video", _("видео"))]
+    kind = models.CharField(max_length=20, choices=KIND_CHOICES, default="photo")
     original_path = models.FileField(
         verbose_name=_("оригинальный путь"),
         max_length=255,
@@ -54,6 +54,8 @@ class Media(models.Model):
         verbose_name=_("путь обложки"),
         max_length=255,
         upload_to=thumb_upload_to,
+        null=True,
+        blank=True,
     )
     size_bytes = models.PositiveBigIntegerField(
         default=0, editable=False, verbose_name=_("размер (байт)")

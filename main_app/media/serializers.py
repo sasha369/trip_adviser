@@ -37,7 +37,7 @@ def detect_kind(upload):
     mime = (getattr(upload, "content_type", "") or "").lower()
     mime_kind = CONTENT_TYPE_KIND.get(mime)
 
-    if mime_kind is not None and mime_kind != ext_kind:
+    if mime_kind is not None and mime_kind != ext_kind: # не совпадают расширения
         return None
 
     return ext_kind

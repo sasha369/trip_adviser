@@ -81,6 +81,11 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+MIGRATION_MODULES = {
+    "webpush": "custom_migrations.webpush",
+}
+
+
 ROOT_URLCONF = "backend.urls"
 
 TEMPLATES = [

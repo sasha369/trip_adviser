@@ -19,7 +19,7 @@ urlpatterns = [
     ),
     path("tickets/extract/", ExtractView.as_view(), name="ticket-extract"),
     path(
-        "ticket/extract/<str:task_id>",
+        "tickets/extract/<uuid:task_id>/",
         ExtractResultView.as_view(),
         name="ticket-extract-result",
     ),

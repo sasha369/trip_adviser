@@ -1,3 +1,6 @@
+import logging
+
+from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext_lazy as _
 from rest_framework import generics
@@ -7,6 +10,17 @@ from trips.models import Trip
 
 from .models import Media
 from .serializers import MediaSerializer
+from .tasks import generate_thumbnail
+
+logger = logging.getLogger(__name__)
+
+
+def _enqueue_thumbnail(media_id: str) -> None:
+    try:
+        generate_thumbnail.delay(media_id)
+    except Exception:
+        # Файл уже сохранён; миниатюру можно перегенерировать позже.
+        logger.exception("Не удалось поставить задачу миниатюры для %s", media_id)
 
 
 class MediaListCreateView(generics.ListCreateAPIView):
@@ -49,7 +63,8 @@ class MediaListCreateView(generics.ListCreateAPIView):
         return Response(self._group_by_day(media, items))
 
     def perform_create(self, serializer):
-        serializer.save(trip=self.get_trip())
+        media = serializer.save(trip=self.get_trip())
+        transaction.on_commit(lambda: _enqueue_thumbnail(str(media.pk)))
 
     @staticmethod
     def _group_by_day(media, items):

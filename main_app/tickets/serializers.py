@@ -1,7 +1,31 @@
+from pathlib import Path
+
 from accounts.models import Traveler
 from rest_framework import serializers
 
-from .models import Ticket, TicketGroup
+from .models import Ticket, TicketExtraction, TicketGroup
+
+MAX_EXTRACTION_FILE_SIZE = 10 * 1024 * 1024
+IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png"}
+ALLOWED_EXTRACTION_TYPES = {
+    "image/jpeg": "image",
+    "image/png": "image",
+    "application/pdf": "pdf",
+}
+
+
+def _detect_extraction_source(file) -> str | None:
+    """Определяет тип OCR-файла по MIME, а при его отсутствии — по расширению."""
+    content_type = (getattr(file, "content_type", "") or "").lower()
+    if source := ALLOWED_EXTRACTION_TYPES.get(content_type):
+        return source
+
+    suffix = Path(file.name).suffix.lower()
+    if suffix == ".pdf":
+        return "pdf"
+    if suffix in IMAGE_SUFFIXES:
+        return "image"
+    return None
 
 
 class _UserScopeMixin:
@@ -89,3 +113,46 @@ class TicketCreateSerializer(
             "ticket_file_link",
         ]
         read_only_fields = ["id"]
+
+
+class TicketExtractionCreateSerializer(serializers.Serializer):
+    text = serializers.CharField(
+        required=False,
+        allow_blank=False,
+        max_length=20000,
+        trim_whitespace=True,
+    )
+    file = serializers.FileField(required=False)
+
+    def validate(self, attrs):
+        text = attrs.get("text")
+        file = attrs.get("file")
+
+        if bool(text) == bool(file):
+            raise serializers.ValidationError("Передайте либо text, либо file.")
+
+        if file is not None:
+            if file.size > MAX_EXTRACTION_FILE_SIZE:
+                raise serializers.ValidationError({"file": "Файл больше 10 МБ."})
+            if _detect_extraction_source(file) is None:
+                raise serializers.ValidationError(
+                    {"file": "Поддерживаются JPEG, PNG и PDF."}
+                )
+
+        return attrs
+
+    def create(self, validated_data):
+        text = validated_data.get("text", "")
+        source_file = validated_data.get("file")
+
+        if source_file is None:
+            source = "text"
+        else:
+            source = _detect_extraction_source(source_file)
+
+        return TicketExtraction.objects.create(
+            user=self.context["request"].user,
+            source=source,
+            input_text=text,
+            source_file=source_file,
+        )

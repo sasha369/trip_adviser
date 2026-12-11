@@ -21,6 +21,7 @@ services:
     volumes:
       - media:/app/media
       - static:/app/static
+      - private:/app/private
     environment:
       RUN_MIGRATIONS: "1"
       DJANGO_SECRET: ${DJANGO_SECRET}
@@ -38,6 +39,7 @@ services:
       STATIC_ROOT: "/app/static"
       MEDIA_ROOT: "/app/media"
       CELERY_BROKER_URL: ${CELERY_BROKER_URL}
+      EXTRACT_ROOT: /app/private/extractions
     depends_on:
       db:
         condition: service_healthy
@@ -68,8 +70,10 @@ services:
       STATIC_ROOT: "/app/static"
       MEDIA_ROOT: "/app/media"
       CELERY_BROKER_URL: ${CELERY_BROKER_URL}
+      EXTRACT_ROOT: /app/private/extractions
     volumes:
       - media:/app/media
+      - private:/app/private
     depends_on:
       db:
         condition: service_healthy
@@ -139,3 +143,4 @@ volumes:
   static:
   certbotconf:
   certbotwww:
+  private:

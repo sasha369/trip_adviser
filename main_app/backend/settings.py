@@ -200,5 +200,13 @@ CELERY_BEAT_SCHEDULE = {
     "notifications-every-minute": {
         "task": "notifications.tasks.send_due_reminders",
         "schedule": 60.0,
-    }
+    },
 }
+
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+CELERY_TASK_ACKS_LATE = True
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+CELERY_TASK_TIME_LIMIT = 180
+CELERY_TASK_SOFT_TIME_LIMIT = 150
+
+EXTRACT_ROOT = os.environ.get("EXTRACT_ROOT", BASE_DIR / "private" / "extractions")

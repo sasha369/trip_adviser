@@ -37,9 +37,11 @@ services:
       DB_PORT: "5432"
       STATIC_ROOT: "/app/static"
       MEDIA_ROOT: "/app/media"
-      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL}
     depends_on:
       db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     expose:
       - "8000"
@@ -65,7 +67,7 @@ services:
       DB_PORT: "5432"
       STATIC_ROOT: "/app/static"
       MEDIA_ROOT: "/app/media"
-      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL}
     volumes:
       - media:/app/media
     depends_on:
@@ -94,7 +96,7 @@ services:
       DB_PORT: "5432"
       STATIC_ROOT: "/app/static"
       MEDIA_ROOT: "/app/media"
-      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL}
     depends_on:
       redis:
         condition: service_healthy

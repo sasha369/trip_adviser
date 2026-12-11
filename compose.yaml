@@ -40,6 +40,10 @@ services:
       MEDIA_ROOT: "/app/media"
       CELERY_BROKER_URL: ${CELERY_BROKER_URL}
       EXTRACT_ROOT: /app/private/extractions
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
+      SENTRY_RELEASE: ${SENTRY_RELEASE:-}
+      SENTRY_TRACES_SAMPLE_RATE: ${SENTRY_TRACES_SAMPLE_RATE:-0.1}
     depends_on:
       db:
         condition: service_healthy
@@ -71,6 +75,10 @@ services:
       MEDIA_ROOT: "/app/media"
       CELERY_BROKER_URL: ${CELERY_BROKER_URL}
       EXTRACT_ROOT: /app/private/extractions
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
+      SENTRY_RELEASE: ${SENTRY_RELEASE:-}
+      SENTRY_TRACES_SAMPLE_RATE: ${SENTRY_TRACES_SAMPLE_RATE:-0.1}
     volumes:
       - media:/app/media
       - private:/app/private
@@ -101,6 +109,10 @@ services:
       STATIC_ROOT: "/app/static"
       MEDIA_ROOT: "/app/media"
       CELERY_BROKER_URL: ${CELERY_BROKER_URL}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
+      SENTRY_RELEASE: ${SENTRY_RELEASE:-}
+      SENTRY_TRACES_SAMPLE_RATE: ${SENTRY_TRACES_SAMPLE_RATE:-0.1}
     depends_on:
       redis:
         condition: service_healthy

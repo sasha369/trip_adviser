@@ -210,3 +210,9 @@ CELERY_TASK_TIME_LIMIT = 180
 CELERY_TASK_SOFT_TIME_LIMIT = 150
 
 EXTRACT_ROOT = os.environ.get("EXTRACT_ROOT", BASE_DIR / "private" / "extractions")
+
+# Sentry включается только при заданном SENTRY_DSN и не мешает локальной
+# разработке. Инициализация в settings.py покрывает и web, и Celery-воркеры.
+from .sentry import init_sentry  # noqa: E402
+
+init_sentry()

@@ -21,7 +21,9 @@ services:
     volumes:
       - media:/app/media
       - static:/app/static
+      - private:/app/private
     environment:
+      RUN_MIGRATIONS: "1"
       DJANGO_SECRET: ${DJANGO_SECRET}
       VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY}
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY}
@@ -36,21 +38,84 @@ services:
       DB_PORT: "5432"
       STATIC_ROOT: "/app/static"
       MEDIA_ROOT: "/app/media"
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL}
+      EXTRACT_ROOT: /app/private/extractions
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
+      SENTRY_RELEASE: ${SENTRY_RELEASE:-}
+      SENTRY_TRACES_SAMPLE_RATE: ${SENTRY_TRACES_SAMPLE_RATE:-0.1}
     depends_on:
       db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     expose:
       - "8000"
 
-# Раскомментировать после настройки CELERY_BROKER_URL в settings.py
-  # worker:
-  #   build:
-  #     context: .
-  #     dockerfile: main_app/Dockerfile
-  #   command: celery -A backend worker -l info
-
-  # beat:
-  #   command: celery -A backend beat -l info
+  worker:
+    build:
+      context: .
+      dockerfile: main_app/Dockerfile
+    command: celery -A backend worker -l info --concurrency=2
+    environment:
+      RUN_MIGRATIONS: "0"
+      DJANGO_SECRET: ${DJANGO_SECRET}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY}
+      DEBUG: "0"
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS}
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS}
+      DB_ENGINE: django.db.backends.postgresql
+      DB_NAME: ${DB_NAME:-django_db}
+      DB_USER: ${DB_USER:-user_db}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_HOST: db
+      DB_PORT: "5432"
+      STATIC_ROOT: "/app/static"
+      MEDIA_ROOT: "/app/media"
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL}
+      EXTRACT_ROOT: /app/private/extractions
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
+      SENTRY_RELEASE: ${SENTRY_RELEASE:-}
+      SENTRY_TRACES_SAMPLE_RATE: ${SENTRY_TRACES_SAMPLE_RATE:-0.1}
+    volumes:
+      - media:/app/media
+      - private:/app/private
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+  beat:
+    build: 
+      context: .
+      dockerfile: main_app/Dockerfile
+    command: celery -A backend beat -l info
+    environment:
+      RUN_MIGRATIONS: "0"
+      DJANGO_SECRET: ${DJANGO_SECRET}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY}
+      DEBUG: "0"
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS}
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS}
+      DB_ENGINE: django.db.backends.postgresql
+      DB_NAME: ${DB_NAME:-django_db}
+      DB_USER: ${DB_USER:-user_db}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_HOST: db
+      DB_PORT: "5432"
+      STATIC_ROOT: "/app/static"
+      MEDIA_ROOT: "/app/media"
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
+      SENTRY_RELEASE: ${SENTRY_RELEASE:-}
+      SENTRY_TRACES_SAMPLE_RATE: ${SENTRY_TRACES_SAMPLE_RATE:-0.1}
+    depends_on:
+      redis:
+        condition: service_healthy
 
   redis:
     image: redis:7-alpine
@@ -90,3 +155,4 @@ volumes:
   static:
   certbotconf:
   certbotwww:
+  private:

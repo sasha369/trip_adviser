@@ -70,10 +70,24 @@ class NotificationLog(models.Model):
         default="ticket_purchase",
         verbose_name=_("тип"),
     )
-    sent_at = models.DateTimeField(
-        _("время отправки"),
-        auto_now_add=True,
+    sent_at = models.DateTimeField(_("время отправки"), null=True, blank=True)
+    dedup_key = models.CharField(
+        max_length=255,
+        unique=True,
+        null=True,
+        blank=True,
     )
+    STATUS_CHOICES = [
+        ("pending", "pending"),
+        ("sent", "sent"),
+        ("failed", "failed"),
+    ]
+    status = models.CharField(
+        max_length=10,
+        choices=STATUS_CHOICES,
+        default="pending",
+    )
+    error = models.CharField(max_length=255, blank=True)
 
     class Meta:
         ordering = ["-sent_at"]

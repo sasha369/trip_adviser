@@ -4,7 +4,7 @@ from .views import LogListView, PreferenceView, PushPublicKeyView, PushSubscribe
 
 urlpatterns = [
     path(
-        "notifications/prefernces",
+        "notifications/preferences",
         PreferenceView.as_view(),
         name="notification-preferences",
     ),

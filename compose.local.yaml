@@ -7,3 +7,7 @@ services:
   # certbot на локалке не нужен вообще
   certbot:
     profiles: ["prod"]
+
+  redis:
+    ports:
+      - "6379:6379"

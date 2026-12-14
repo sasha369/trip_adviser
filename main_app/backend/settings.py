@@ -189,3 +189,30 @@ MAILERS = {
         "BACKEND": "django.core.mail.backends.console.EmailBackend",
     },
 }
+
+CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "redis://127.0.0.1:6379/0")
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_BEAT_SCHEDULE = {
+    "notifications-every-minute": {
+        "task": "notifications.tasks.send_due_reminders",
+        "schedule": 60.0,
+    },
+}
+
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+CELERY_TASK_ACKS_LATE = True
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+CELERY_TASK_TIME_LIMIT = 180
+CELERY_TASK_SOFT_TIME_LIMIT = 150
+
+EXTRACT_ROOT = os.environ.get("EXTRACT_ROOT", BASE_DIR / "private" / "extractions")
+
+# Sentry включается только при заданном SENTRY_DSN и не мешает локальной
+# разработке. Инициализация в settings.py покрывает и web, и Celery-воркеры.
+from .sentry import init_sentry  # noqa: E402
+
+init_sentry()

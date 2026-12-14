@@ -1,18 +1,85 @@
+import logging
+
 from core.views import OwnedViewSet
+from django.db import transaction
 from django.shortcuts import get_object_or_404
-from rest_framework import generics
+from rest_framework import generics, status
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
 from trips.models import Trip
 
 from . import services
-from .models import Ticket
-from .serializers import TicketCreateSerializer, TicketSerializer
+from .models import Ticket, TicketExtraction
+from .serializers import (
+    TicketCreateSerializer,
+    TicketExtractionCreateSerializer,
+    TicketSerializer,
+)
+from .tasks import extract_ticket_data
+
+logger = logging.getLogger(__name__)
 
 
-class ExtractView(generics.CreateAPIView): ...  # TODO: когда разберемся с OCR
+def _enqueue_extraction(extraction_id: str) -> None:
+    try:
+        extract_ticket_data.delay(extraction_id)
+    except Exception as exc:
+        # Брокер недоступен: не оставляем заявку навсегда в queued.
+        logger.exception("Не удалось поставить OCR-задачу %s", extraction_id)
+        TicketExtraction.objects.filter(pk=extraction_id).update(
+            status="failed",
+            error=f"Не удалось поставить задачу: {exc}"[:255],
+        )
 
 
-class ExtractResultView(generics.ListAPIView): ...
+class ExtractView(APIView):
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    def post(self, request):
+        serializer = TicketExtractionCreateSerializer(
+            data=request.data,
+            context={"request": request},
+        )
+        serializer.is_valid(raise_exception=True)
+        extraction = serializer.save()
+
+        transaction.on_commit(
+            lambda: _enqueue_extraction(str(extraction.pk))
+        )
+
+        return Response(
+            {
+                "task_id": str(extraction.pk),
+                "status": extraction.status,
+            },
+            status=status.HTTP_202_ACCEPTED,
+        )
+
+
+class ExtractResultView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, task_id):
+        extraction = get_object_or_404(
+            TicketExtraction,
+            pk=task_id,
+            user=request.user,
+        )
+
+        payload = {
+            "task_id": str(extraction.pk),
+            "status": extraction.status,
+        }
+
+        if extraction.status == "ready":
+            payload["result"] = extraction.result
+        elif extraction.status == "failed":
+            payload["detail"] = extraction.error or "Не удалось распознать билет"
+
+        return Response(payload)
 
 
 class TripTicketListCreateView(generics.ListCreateAPIView):

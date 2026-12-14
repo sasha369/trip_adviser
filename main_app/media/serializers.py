@@ -1,16 +1,11 @@
-from io import BytesIO
 from pathlib import Path
 
-from django.core.files.base import ContentFile
-from PIL import Image, ImageOps, UnidentifiedImageError
 from rest_framework import serializers
 from trips.models import Day, Goal
 
 from .models import Media
 
 MAX_UPLOAD_SIZE = 50 * 1024 * 1024
-THUMB_SIZE = (640, 640)
-THUMB_QUALITY = 85
 KIND_PHOTO = "photo"
 KIND_VIDEO = "video"
 
@@ -37,40 +32,10 @@ def detect_kind(upload):
     mime = (getattr(upload, "content_type", "") or "").lower()
     mime_kind = CONTENT_TYPE_KIND.get(mime)
 
-    if mime_kind is not None and mime_kind != ext_kind: # не совпадают расширения
+    if mime_kind is not None and mime_kind != ext_kind:  # не совпадают расширения
         return None
 
     return ext_kind
-
-
-def make_thumbnail(upload) -> ContentFile | None:
-    """Делает JPEG-превью до 640×640. None — файл не удалось прочитать."""
-    upload.seek(0)
-    try:
-        with Image.open(upload) as image:
-            image = ImageOps.exif_transpose(image)
-            image.thumbnail(THUMB_SIZE, Image.Resampling.LANCZOS)
-
-            # Прозрачность JPEG не поддерживает — кладём на белый фон.
-            if image.mode in {"RGBA", "LA"} or (
-                image.mode == "P" and "transparency" in image.info
-            ):
-                rgba = image.convert("RGBA")
-                background = Image.new("RGB", rgba.size, (255, 255, 255))
-                background.paste(rgba, mask=rgba.getchannel("A"))
-                image = background
-            else:
-                image = image.convert("RGB")
-
-            buffer = BytesIO()
-            image.save(buffer, format="JPEG", quality=THUMB_QUALITY, optimize=True)
-    except (UnidentifiedImageError, OSError, ValueError):
-        return None
-    finally:
-        # После Pillow указатель может остаться в конце файла.
-        upload.seek(0)
-
-    return ContentFile(buffer.getvalue(), name="thumb.jpg")
 
 
 class MediaSerializer(serializers.ModelSerializer):
@@ -196,15 +161,6 @@ class MediaSerializer(serializers.ModelSerializer):
             thumb_path=None,
             **validated_data,
         )
-
-        if media.kind == KIND_PHOTO:
-            thumb = make_thumbnail(original)
-            if thumb is None:
-                raise serializers.ValidationError(
-                    {"original_path": "Не удалось прочитать изображение."}
-                )
-            # save=False: файл запишется, но запись в БД сделаем ниже, одним save().
-            media.thumb_path.save(f"{media.pk}.jpg", thumb, save=False)
 
         media.save()
         return media

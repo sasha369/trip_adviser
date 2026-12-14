@@ -4,6 +4,11 @@ import time
 import uuid
 from contextvars import ContextVar
 
+try:
+    import sentry_sdk
+except ImportError:  # sentry-sdk не установлен — мониторинг просто выключен.
+    sentry_sdk = None
+
 request_id_var = ContextVar("request_id", default=None)
 logger = logging.getLogger("api.request")
 
@@ -16,6 +21,10 @@ class ObservabilityMiddleware:
         request_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex
         request_id_var.set(request_id)
         request.request_id = request_id
+
+        # Чтобы ошибку из Sentry можно было сопоставить с логами по request_id.
+        if sentry_sdk is not None:
+            sentry_sdk.set_tag("request_id", request_id)
 
         start = time.monotonic()
         response = self.get_response(request)

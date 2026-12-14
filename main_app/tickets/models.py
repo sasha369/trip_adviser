@@ -1,8 +1,16 @@
 import uuid
+from pathlib import Path
 
+from django.conf import settings
 from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
+
+from .storage import PrivateMediaStorage
+
+
+def extraction_upload_to(instance, filename):
+    return f"{instance.user_id}/{instance.pk}{Path(filename).suffix.lower()}"
 
 
 class TicketGroup(models.Model):
@@ -94,3 +102,52 @@ class Ticket(models.Model):
 
     def __str__(self):
         return f"{self.group} - {self.route_number}"
+
+
+class TicketExtraction(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="ticket_extractions",
+    )
+    STATUS_CHOICES = [
+        ("queued", "queued"),
+        ("processing", "processing"),
+        ("ready", "ready"),
+        ("failed", "failed"),
+    ]
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default="queued",
+        db_index=True,
+    )
+
+    SOURCE_CHOICES = [
+        ("text", "text"),
+        ("image", "image"),
+        ("pdf", "pdf"),
+    ]
+    source = models.CharField(max_length=10, choices=SOURCE_CHOICES)
+    input_text = models.TextField(blank=True)
+    source_file = models.FileField(
+        upload_to=extraction_upload_to,
+        storage=PrivateMediaStorage(),
+        null=True,
+        blank=True,
+    )
+
+    result = models.JSONField(null=True, blank=True)
+    error = models.CharField(max_length=255, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = _("Распознавание билета")
+        verbose_name_plural = _("Распознавания билетов")
+
+    def __str__(self) -> str:
+        return f"{self.user} — {self.status}"

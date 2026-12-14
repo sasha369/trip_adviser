@@ -149,6 +149,40 @@ services:
         while :; do certbot renew --webroot -w /var/www/certbot --quiet;
         sleep 12h & wait $${!}; done'
 
+  glitchtip-db:
+    image: postgres:18
+    command: -c max_locks_per_transaction=512
+    environment:
+      POSTGRES_DB: glitchtip
+      POSTGRES_USER: glitchtip
+      POSTGRES_PASSWORD: ${GLITCHTIP_DB_PASSWORD}
+    volumes:
+    - glitchtip-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U glitchtip -d glitchtip"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  glitchtip:
+    image: glitchtip/glitchtip:6
+    environment:
+      SERVER_ROLE: all_in_one
+      SECRET_KEY: ${GLITCHTIP_SECRET_KEY}
+      DATABASE_URL: postgres://glitchtip:${GLITCHTIP_DB_PASSWORD}@glitchtip-db:5432/glitchtip
+      VALKEY_URL: ""
+      GLITCHTIP_DOMAIN: ${GLITCHTIP_DOMAIN:-http://localhost:8080}
+      EMAIL_URL: consolemail://
+      DEFAULT_FROM_EMAIL: ${GLITCHTIP_FROM_EMAIL:-sentry@example.com}
+      ENABLE_USER_REGISTRATION: "False"
+    ports:
+      - "127.0.0.1:${GLITCHTIP_PORT:-8080}:8000"
+    depends_on:
+      glitchtip-db:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   db-data:
   media:
@@ -156,3 +190,4 @@ volumes:
   certbotconf:
   certbotwww:
   private:
+  glitchtip-db-data:

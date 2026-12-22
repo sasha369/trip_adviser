@@ -83,6 +83,11 @@ class TicketSerializer(_UserScopeMixin, _TicketFormMixin, serializers.ModelSeria
 class TicketCreateSerializer(
     _UserScopeMixin, _TicketFormMixin, serializers.ModelSerializer
 ):
+    group = serializers.PrimaryKeyRelatedField(
+        queryset=TicketGroup.objects.none(),
+        required=False,
+        allow_null=True,
+    )
     travelers = serializers.PrimaryKeyRelatedField(
         many=True, queryset=Traveler.objects.none(), required=False
     )
@@ -100,6 +105,7 @@ class TicketCreateSerializer(
             "id",
             "group",
             "transport_type",
+            "direction",
             "departure_at",
             "arrival_at",
             "origin_point",

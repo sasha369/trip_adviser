@@ -10,11 +10,34 @@ export const db = {
   // reset-token -> { userId, exp }
   resetTokens: new Map(),
   trips: [],
+  travelers: [],
+  packingItems: [],
+  packingTemplates: [],
+  preferences: [],
+  notificationLogs: [],
+  pushSubscriptions: [],
+  ticketGroups: [],
+  tickets: [],
+  extractions: new Map(),
+  media: [],
 }
 
-const uuid = () => crypto.randomUUID()
+export const uuid = () => crypto.randomUUID()
 
 export const DAY_MS = 24 * 60 * 60 * 1000
+
+function seedSystemTemplate() {
+  db.packingTemplates.push({
+    id: uuid(),
+    user_id: null,
+    name: 'Базовый набор',
+    items: [
+      { id: uuid(), name: 'Паспорт', category: 'Документы', is_important: true },
+      { id: uuid(), name: 'Зарядка', category: 'Техника', is_important: true },
+      { id: uuid(), name: 'Футболка', category: 'Одежда', is_important: false },
+    ],
+  })
+}
 
 export function resetDb({ withDemoUser = false } = {}) {
   db.users = []
@@ -22,6 +45,17 @@ export function resetDb({ withDemoUser = false } = {}) {
   db.refreshSessions.clear()
   db.resetTokens.clear()
   db.trips = []
+  db.travelers = []
+  db.packingItems = []
+  db.packingTemplates = []
+  db.preferences = []
+  db.notificationLogs = []
+  db.pushSubscriptions = []
+  db.ticketGroups = []
+  db.tickets = []
+  db.extractions.clear()
+  db.media = []
+  seedSystemTemplate()
   if (withDemoUser) {
     db.users.push({ id: uuid(), name: 'Демо', email: 'demo@trip.pl', password: 'demo1234' })
   }
@@ -91,7 +125,19 @@ export function consumeResetToken(token) {
 }
 
 export function addTrip({ user_id, title, status, start_date, end_date, origin, destination }) {
-  const trip = { id: uuid(), user_id, title, status, start_date, end_date, origin, destination }
+  const trip = {
+    id: uuid(),
+    user_id,
+    title,
+    start_date,
+    end_date,
+    origin,
+    destination,
+    travelers: [],
+    status: status ?? 'planned',
+    status_manual: false,
+    days: [],
+  }
   db.trips.push(trip)
   return trip
 }

@@ -1,4 +1,5 @@
-export function Alert({ kind = 'error', title, children }) {
+export function Alert({ kind = 'error', title, children, action }) {
+  const icons = { error: '⚠', success: '✓', warning: '⚠', info: 'ℹ' }
   return (
     <div
       className={`alert alert--${kind}`}
@@ -6,12 +7,13 @@ export function Alert({ kind = 'error', title, children }) {
       {...(kind === 'error' ? { 'aria-live': 'assertive' } : { 'aria-live': 'polite' })}
     >
       <span className="alert__icon" aria-hidden="true">
-        {kind === 'error' ? '⚠' : '✓'}
+        {icons[kind] ?? '⚠'}
       </span>
-      <div>
-        {title && <p className="t-label">{title}</p>}
-        {children && <p className="t-meta">{children}</p>}
+      <div className="alert__content">
+        {title && <p className="t-label alert__title">{title}</p>}
+        {children && <div className="t-meta alert__text">{children}</div>}
       </div>
+      {action && <div className="alert__action">{action}</div>}
     </div>
   )
 }

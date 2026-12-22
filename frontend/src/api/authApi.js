@@ -1,10 +1,6 @@
 import { api } from './client'
 
-/**
- * Аутентификация — contracts: architecture.md §7 accounts (`/api/auth/*`).
- * Форма запроса/ответа фиксируется моками (MSW) по этим же контрактам
- * и сверяется с реальным Django API в INC-01 «Done when».
- */
+/** accounts — contracts: architecture.md §7 accounts. */
 export const authApi = {
   register: (payload) => api.post('/auth/register', payload),
   login: (payload) => api.post('/auth/login', payload),
@@ -12,4 +8,23 @@ export const authApi = {
   requestReset: (email) => api.post('/auth/reset', { email }),
   confirmReset: ({ token, password }) => api.post('/auth/reset/confirm', { token, password }),
   getProfile: () => api.get('/profile'),
+  updateProfile: (payload) => api.patch('/profile', payload),
+
+  travelers: {
+    list: async () => {
+      const res = await api.get('/travelers')
+      return res.data
+    },
+    create: async (payload) => {
+      const res = await api.post('/travelers', payload)
+      return res.data
+    },
+    update: async (id, payload) => {
+      const res = await api.patch(`/travelers/${id}`, payload)
+      return res.data
+    },
+    remove: async (id) => {
+      await api.delete(`/travelers/${id}`)
+    },
+  },
 }

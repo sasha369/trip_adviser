@@ -9,11 +9,29 @@ import axios from 'axios'
 const tokenProvider = { current: () => null }
 let refreshAction = null
 let onUnauthorized = null
+let refreshPromise = null
 
 export function configureApi({ getToken, refresh, unauthorized }) {
   if (getToken) tokenProvider.current = getToken
   if (refresh) refreshAction = refresh
   if (unauthorized) onUnauthorized = unauthorized
+}
+
+/** Один общий refresh для параллельных 401, чтобы не дёргать /auth/refresh пачкой. */
+function refreshAccess() {
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      try {
+        return await refreshAction()
+      } catch (error) {
+        onUnauthorized?.(error)
+        return null
+      } finally {
+        refreshPromise = null
+      }
+    })()
+  }
+  return refreshPromise
 }
 
 export const api = axios.create({
@@ -41,14 +59,12 @@ api.interceptors.response.use(
     // Обновление access по refresh и однократный ретрай исходного запроса (§7 refresh)
     if (status === 401 && refreshAction && !original._retried && !isAuthPath) {
       original._retried = true
-      const refreshed = await refreshAction().catch((e) => {
-        onUnauthorized?.(e)
-        return null
-      })
+      const refreshed = await refreshAccess()
       if (refreshed) return api(original)
+    } else if (status === 401 && !isAuthPath) {
+      onUnauthorized?.(error)
     }
 
-    if (status === 401 && !refreshAction) onUnauthorized?.(error)
     return Promise.reject(error)
   },
 )

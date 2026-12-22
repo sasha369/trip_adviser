@@ -100,7 +100,6 @@ export function userFromAccess(token) {
 export function rotateSession(refreshToken) {
   const entry = db.refreshSessions.get(refreshToken)
   if (!entry || entry.exp < Date.now()) return null
-  db.refreshSessions.delete(refreshToken)
   const access = `mock-access-${uuid()}`
   db.sessions.set(access, { userId: entry.userId, exp: Date.now() + DAY_MS })
   return access

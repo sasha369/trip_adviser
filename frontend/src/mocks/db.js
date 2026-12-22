@@ -32,9 +32,9 @@ function seedSystemTemplate() {
     user_id: null,
     name: 'Базовый набор',
     items: [
-      { id: uuid(), name: 'Паспорт', category: 'Документы', is_important: true },
-      { id: uuid(), name: 'Зарядка', category: 'Техника', is_important: true },
-      { id: uuid(), name: 'Футболка', category: 'Одежда', is_important: false },
+      { id: uuid(), name: 'Паспорт', category: 'документы', is_important: true },
+      { id: uuid(), name: 'Зарядка', category: 'техника', is_important: true },
+      { id: uuid(), name: 'Футболка', category: 'одежда', is_important: false },
     ],
   })
 }

@@ -4,27 +4,27 @@
  * а в UI показываем перевод по i18n-ключу.
  */
 export const PACKING_CATEGORIES = [
-  { value: 'Одежда', slug: 'clothing', key: 'packing.category_clothing' },
-  { value: 'Техника', slug: 'tech', key: 'packing.category_tech' },
-  { value: 'Документы', slug: 'docs', key: 'packing.category_docs' },
-  { value: 'Еда', slug: 'food', key: 'packing.category_food' },
-  { value: 'Другое', slug: 'other', key: 'packing.category_other' },
+  { value: 'одежда', slug: 'clothing', key: 'packing.category_clothing' },
+  { value: 'техника', slug: 'tech', key: 'packing.category_tech' },
+  { value: 'документы', slug: 'docs', key: 'packing.category_docs' },
+  { value: 'еда', slug: 'food', key: 'packing.category_food' },
+  { value: 'другое', slug: 'other', key: 'packing.category_other' },
 ]
 
 const ALIASES = {
-  clothing: 'Одежда',
-  одежда: 'Одежда',
-  tech: 'Техника',
-  техника: 'Техника',
-  docs: 'Документы',
-  документы: 'Документы',
-  food: 'Еда',
-  еда: 'Еда',
-  other: 'Другое',
-  другое: 'Другое',
+  clothing: 'одежда',
+  одежда: 'одежда',
+  tech: 'техника',
+  техника: 'техника',
+  docs: 'документы',
+  документы: 'документы',
+  food: 'еда',
+  еда: 'еда',
+  other: 'другое',
+  другое: 'другое',
 }
 
-export const DEFAULT_CATEGORY = 'Другое'
+export const DEFAULT_CATEGORY = 'другое'
 
 export function normalizeCategory(value) {
   if (!value) return DEFAULT_CATEGORY

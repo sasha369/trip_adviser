@@ -23,7 +23,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MIN_CONNECTION_MS = 30 * 60 * 1000
 const MAX_MEDIA_SIZE = 50 * 1024 * 1024
 const MAX_EXTRACT_SIZE = 10 * 1024 * 1024
-const PACKING_CATEGORIES = ['Одежда', 'Техника', 'Документы', 'Еда', 'Другое']
+const PACKING_CATEGORIES = ['одежда', 'техника', 'документы', 'еда', 'другое']
 const TICKET_STATUS_TRANSITIONS = {
   required: ['booked', 'purchased'],
   booked: ['purchased', 'required'],
@@ -1535,7 +1535,7 @@ export const handlers = [
     const fields = {}
     if (!String(body.name ?? '').trim()) fields.name = ['Обязательное поле.']
     else if (String(body.name).length > 50) fields.name = ['Не более 50 символов.']
-    const category = body.category ?? 'Другое'
+    const category = body.category ?? 'другое'
     if (!PACKING_CATEGORIES.includes(category)) fields.category = ['Недопустимое значение.']
     if (Object.keys(fields).length) return validationError('Проверьте поля формы', fields)
     const item = {
@@ -1610,7 +1610,7 @@ export const handlers = [
       items: body.items.map((item) => ({
         id: uuid(),
         name: String(item.name).trim(),
-        category: item.category ?? 'Другое',
+        category: item.category ?? 'другое',
         is_important: Boolean(item.is_important),
       })),
     }
@@ -1653,7 +1653,7 @@ export const handlers = [
       template.items = body.items.map((item) => ({
         id: uuid(),
         name: String(item.name).trim(),
-        category: item.category ?? 'Другое',
+        category: item.category ?? 'другое',
         is_important: Boolean(item.is_important),
       }))
     }

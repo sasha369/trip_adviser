@@ -15,6 +15,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq-dev \
     tesseract-ocr \
     tesseract-ocr-rus \
+    gosu \
     && pip install --no-cache-dir -r requirements/${REQUIREMENTS_FILE} \
     # Удаляем build-essential после сборки пакетов, чтобы уменьшить образ, но оставляем libpq-dev
     && apt-get purge -y --auto-remove build-essential \
@@ -27,11 +28,12 @@ WORKDIR /app/main_app
 USER root
 RUN chmod +x ./entrypoint.sh
 
-# Некорневой пользователь; media/static должны быть ему доступны
+# Некорневой пользователь; media/static/private должны быть ему доступны.
+# Контейнер стартует от root (entrypoint чинит владельцев volume-ов),
+# а приложение запускает уже под appuser через gosu.
 RUN adduser --disabled-password --gecos "" --no-create-home appuser \
-    && mkdir -p /app/media /app/static \
+    && mkdir -p /app/media /app/static /app/private/extractions \
     && chown -R appuser:appuser /app
-USER appuser
 
 EXPOSE 8000
 ENTRYPOINT [ "./entrypoint.sh" ]

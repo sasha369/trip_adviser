@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Button } from '../../components/ui/Button'
 import { Alert } from '../../components/ui/Alert'
-import { Chip, TicketStatusChip } from '../../components/ui/Chip'
+import { TicketStatusChip } from '../../components/ui/Chip'
+import { Icon } from '../../components/ui/Icon'
 import { Modal } from '../../components/ui/Modal'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { TextField } from '../../components/ui/TextField'
@@ -828,7 +829,8 @@ function TicketRow({
             aria-label={t('tickets.move_up')}
             onClick={() => onReorder(ticket, chain[index - 1], 'up')}
           >
-            ↑ {t('tickets.move_up')}
+            <Icon name="arrowUp" size={14} />
+            {t('tickets.move_up')}
           </Button>
           <Button
             variant="ghost"
@@ -837,7 +839,8 @@ function TicketRow({
             aria-label={t('tickets.move_down')}
             onClick={() => onReorder(ticket, chain[index + 1], 'down')}
           >
-            ↓ {t('tickets.move_down')}
+            <Icon name="arrowDown" size={14} />
+            {t('tickets.move_down')}
           </Button>
           <Button variant="ghost" className="btn--small" onClick={() => onEdit(ticket)}>
             {t('tickets.edit')}
@@ -858,7 +861,7 @@ function ConnectionInfo({ prev, next, gap }) {
     const minutes = gap % 60
     return (
       <li className="ticket-connection ticket-connection--ok t-meta" role="status">
-        <span aria-hidden="true">✓</span>{' '}
+        <Icon name="check" size={14} />
         {gap >= 60
           ? t('tickets.connection_ok_hours', { hours, minutes })
           : t('tickets.connection_ok', { minutes: gap })}
@@ -1044,7 +1047,7 @@ export function TicketsTab({ trip }) {
               <h3 className="t-heading" style={{ margin: 0 }}>
                 {t('tickets.chain_label', { n: chainIndex + 1 })}
               </h3>
-              <Chip kind="planned">{`${chain.tickets.length}`}</Chip>
+              <span className="t-meta ticket-chain__count">{chain.tickets.length}</span>
             </header>
             <ol className="ticket-chain__list">
               {chain.tickets.map((ticket, index) => (

@@ -19,19 +19,25 @@ body {
   font-family: var(--font-sans);
   font-size: var(--fs-body);
   line-height: var(--lh-body);
+  font-feature-settings: 'ss01' 1;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-/* Типографика (design.md §6) */
+/* Типографика: иерархия размером и цветом, а не жирностью */
 .t-display {
   font-size: var(--fs-display);
   line-height: var(--lh-display);
-  font-weight: 700;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
 }
 .t-heading {
   font-size: var(--fs-heading);
   line-height: var(--lh-heading);
-  font-weight: 600;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
 }
 .t-body {
   font-size: var(--fs-body);
@@ -46,25 +52,36 @@ body {
 .t-meta {
   font-size: var(--fs-meta);
   line-height: var(--lh-meta);
-  font-weight: 500;
+  font-weight: 400;
   color: var(--color-text-muted);
 }
 
 a {
-  color: var(--color-primary);
+  color: var(--color-accent);
   text-decoration: none;
+  text-underline-offset: 3px;
 }
 a:hover {
   text-decoration: underline;
 }
 
-/* Видимое фокус-кольцо на всех интерактивных элементах (design.md §7) */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  background: var(--color-accent-soft);
+}
+
+/* Видимое фокус-кольцо на всех интерактивных элементах */
 :focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
-/* Порядок табуляции задаётся разметкой; reduced-motion — отключить переходы (§7) */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

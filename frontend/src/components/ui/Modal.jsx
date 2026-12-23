@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Icon } from './Icon'
 
 export function Modal({ open, title, onClose, children, footer, wide = false, testId }) {
   const { t } = useTranslation()
@@ -57,7 +58,7 @@ export function Modal({ open, title, onClose, children, footer, wide = false, te
             onClick={onClose}
             aria-label={t('common.close')}
           >
-            ✕
+            <Icon name="x" size={18} />
           </button>
         </div>
         <div className="modal__body">{children}</div>

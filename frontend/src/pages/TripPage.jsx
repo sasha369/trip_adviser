@@ -10,6 +10,8 @@ import { Skeleton } from '../components/ui/Skeleton'
 import { SelectField } from '../components/ui/SelectField'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { TripStatusChip } from '../components/ui/Chip'
+import { Icon } from '../components/ui/Icon'
+import { RouteTrack } from '../components/ui/RouteTrack'
 import { TripFormModal } from '../components/TripFormModal'
 import { CopyTripModal } from '../components/CopyTripModal'
 import { DaysTab } from './trip/DaysTab'
@@ -87,7 +89,7 @@ export function TripPage() {
     return (
       <Layout section={t('trip.loading')}>
         <div className="stack" role="status" aria-label={t('trip.loading')}>
-          <Skeleton style={{ height: 140 }} />
+          <Skeleton style={{ height: 180 }} />
           <Skeleton style={{ height: 48 }} />
           <Skeleton style={{ height: 240 }} />
         </div>
@@ -105,7 +107,7 @@ export function TripPage() {
               {t('trip.not_found')}
             </h1>
             <Link className="btn btn--primary" to="/">
-              {t('trip.back')}
+              <span>{t('trip.back')}</span>
             </Link>
           </div>
         </Layout>
@@ -125,7 +127,7 @@ export function TripPage() {
           {normalized.detail}
         </Alert>
         <Link className="btn btn--secondary" to="/">
-          {t('trip.back')}
+          <span>{t('trip.back')}</span>
         </Link>
       </Layout>
     )
@@ -144,21 +146,20 @@ export function TripPage() {
   return (
     <Layout section={trip.title}>
       <Link to="/" className="btn btn--ghost trip-back">
-        ← {t('trip.back')}
+        <Icon name="arrowLeft" size={16} />
+        <span>{t('trip.back')}</span>
       </Link>
 
       <section className="card trip-head" aria-label={trip.title}>
         <div className="trip-head__main">
-          <div>
+          <div className="trip-head__intro">
             <h1 className="t-display trip-head__title">{trip.title}</h1>
+            <RouteTrack origin={trip.origin} destination={trip.destination} />
             <p className="t-meta trip-head__meta">
               {t('home.dates', {
                 start: formatDateLong(trip.start_date),
                 end: formatDateLong(trip.end_date),
               })}
-            </p>
-            <p className="t-meta trip-head__meta">
-              {t('home.route', { origin: trip.origin, destination: trip.destination })}
             </p>
             <p className="t-meta trip-head__meta">
               {travelerNames.length

@@ -1,4 +1,4 @@
-/* Service worker для Web Push уведомлений Trip Planner. */
+/* Service worker для Web Push уведомлений Trip Adviser. */
 self.addEventListener('push', (event) => {
   let payload = {}
   try {
@@ -6,7 +6,7 @@ self.addEventListener('push', (event) => {
   } catch {
     payload = { body: event.data ? event.data.text() : '' }
   }
-  const title = payload.title || 'Trip Planner'
+  const title = payload.title || 'Trip Adviser'
   const options = {
     body: payload.body || payload.message || '',
     icon: '/favicon.svg',

@@ -5,6 +5,10 @@ import 'dayjs/locale/ru'
 dayjs.extend(utc)
 dayjs.locale('ru')
 
+export function setDateLocale(lng) {
+  dayjs.locale(lng === 'en' ? 'en' : 'ru')
+}
+
 export function formatDate(value) {
   if (!value) return ''
   return dayjs(value).format('DD.MM.YYYY')

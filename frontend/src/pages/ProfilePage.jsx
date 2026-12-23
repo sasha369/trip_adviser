@@ -1012,7 +1012,7 @@ function TemplatesSection() {
 export function ProfilePage() {
   const { t } = useTranslation()
   return (
-    <Layout section={t('nav.profile')} maxWidth={960}>
+    <Layout section={t('nav.profile')}>
       <h1 className="t-display" style={{ marginTop: 0 }}>
         {t('profile.title')}
       </h1>

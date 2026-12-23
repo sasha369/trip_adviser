@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { Layout } from '../components/Layout'
 import { Button } from '../components/ui/Button'
 import { Alert } from '../components/ui/Alert'
+import { Icon } from '../components/ui/Icon'
 import { Skeleton } from '../components/ui/Skeleton'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { TripCard } from '../components/TripCard'
@@ -82,7 +83,7 @@ export function HomePage() {
   const reminders = (logQuery.data ?? []).slice(0, 3)
 
   return (
-    <Layout section={t('nav.home')} onCreate={() => setCreateOpen(true)}>
+    <Layout onCreate={() => setCreateOpen(true)}>
       <div className="trips-toolbar">
         <h1 className="t-display" style={{ margin: 0 }}>
           {t('nav.home')}
@@ -95,9 +96,9 @@ export function HomePage() {
             const section = REMINDER_SECTIONS[item.type] ?? 'days'
             const to = item.trip ? `/trips/${item.trip}/${section}` : '/'
             return (
-              <div key={item.id} className="alert alert--warning reminder">
-                <span className="alert__icon" aria-hidden="true">
-                  ⏰
+              <article key={item.id} className="reminder">
+                <span className="reminder__icon" aria-hidden="true">
+                  <Icon name="clock" size={18} />
                 </span>
                 <div className="alert__content">
                   <p className="t-label alert__title">{item.title}</p>
@@ -105,10 +106,10 @@ export function HomePage() {
                 </div>
                 <div className="alert__action">
                   <Link className="btn btn--secondary btn--small" to={to}>
-                    {t('home.reminder_open')}
+                    <span>{t('home.reminder_open')}</span>
                   </Link>
                 </div>
-              </div>
+              </article>
             )
           })}
         </section>
@@ -132,9 +133,9 @@ export function HomePage() {
       {trips.isPending && (
         <div className="trips-skeletons" role="status" aria-label={t('home.skeleton_hint')}>
           {Array.from({ length: 3 }, (_, i) => (
-            <div className="card" key={i} style={{ padding: 'var(--space-4)' }}>
-              <Skeleton style={{ height: 20, width: '60%', marginBottom: 12 }} />
-              <Skeleton style={{ height: 14, width: '80%', marginBottom: 8 }} />
+            <div className="card trip-card trip-card--skeleton" key={i}>
+              <Skeleton style={{ height: 24, width: '60%', marginBottom: 12 }} />
+              <Skeleton style={{ height: 16, width: '80%', marginBottom: 16 }} />
               <Skeleton style={{ height: 14, width: '50%' }} />
             </div>
           ))}
@@ -157,12 +158,23 @@ export function HomePage() {
 
       {trips.isSuccess && tripList.length === 0 && (
         <div className="trips-empty card" role="status">
+          <div className="trips-empty__art" aria-hidden="true">
+            <svg viewBox="0 0 280 76" fill="none">
+              <path
+                className="trips-empty__path"
+                d="M14 56C72 56 76 20 140 20S208 56 266 20"
+                strokeDasharray="2 7"
+                strokeLinecap="round"
+              />
+              <circle className="trips-empty__dot" cx="14" cy="56" r="5" />
+              <circle className="trips-empty__dot trips-empty__dot--mid" cx="140" cy="20" r="3" />
+              <circle className="trips-empty__dot trips-empty__dot--end" cx="266" cy="20" r="5" />
+            </svg>
+          </div>
           <h2 className="t-heading" style={{ margin: 0 }}>
             {t('home.empty_title')}
           </h2>
-          <p className="t-body" style={{ color: 'var(--color-text-muted)', margin: 0 }}>
-            {t('home.empty_hint')}
-          </p>
+          <p className="t-body trips-empty__hint">{t('home.empty_hint')}</p>
           <Button onClick={() => setCreateOpen(true)}>{t('home.cta_create')}</Button>
         </div>
       )}

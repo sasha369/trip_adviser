@@ -372,9 +372,7 @@ export function PackingTab({ trip }) {
                           <span className="packing-item__name t-label">{item.name}</span>
                         </label>
                         {item.is_important && (
-                          <Chip kind="active" icon="!">
-                            {t('packing.important_flag')}
-                          </Chip>
+                          <Chip kind="active">{t('packing.important_flag')}</Chip>
                         )}
                         {importantUnpacked && (
                           <span className="t-meta packing-item__warn">

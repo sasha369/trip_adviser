@@ -22,6 +22,7 @@ import { TextField } from '../../components/ui/TextField'
 import { TextAreaField } from '../../components/ui/TextAreaField'
 import { SelectField } from '../../components/ui/SelectField'
 import { Alert } from '../../components/ui/Alert'
+import { Icon } from '../../components/ui/Icon'
 import { tripsApi } from '../../api/tripsApi'
 import { extractError } from '../../api/client'
 import { dayjs, formatDateLong, weekdayName } from '../../utils/date'
@@ -299,7 +300,7 @@ function GoalRow({
         {...attributes}
         {...listeners}
       >
-        <span aria-hidden="true">⋮⋮</span>
+        <Icon name="grip" size={16} />
       </button>
       <label className="goal__check">
         <input
@@ -314,9 +315,7 @@ function GoalRow({
           {timeLabel && <span className="goal__time t-meta">{timeLabel}</span>}
           <span className="goal__title t-label">{goal.title}</span>
           {goal.is_mandatory && (
-            <Chip kind="active" icon="!">
-              {t('days.mandatory')}
-            </Chip>
+            <Chip kind="active">{t('days.mandatory')}</Chip>
           )}
         </div>
         {goal.description && <p className="goal__desc t-meta">{goal.description}</p>}
@@ -387,7 +386,12 @@ function DayCard({
           </p>
           {day.title && <h3 className="t-heading day__title">{day.title}</h3>}
           {day.description && <p className="t-body day__desc">{day.description}</p>}
-          {day.geo_location && <p className="t-meta">📍 {day.geo_location}</p>}
+          {day.geo_location && (
+            <p className="t-meta day__geo">
+              <Icon name="mapPin" size={14} />
+              <span>{day.geo_location}</span>
+            </p>
+          )}
         </div>
         <Button variant="ghost" className="btn--small" onClick={() => onEditDay(day)}>
           {t('days.edit_day')}
@@ -449,7 +453,7 @@ function CalendarView({ days, month, onPrev, onNext, tripId }) {
           onClick={onPrev}
           aria-label={t('days.calendar_prev')}
         >
-          ‹
+          <Icon name="chevronLeft" size={16} />
         </Button>
         <h2 className="t-heading calendar__month">{month.format('MMMM YYYY')}</h2>
         <Button
@@ -458,7 +462,7 @@ function CalendarView({ days, month, onPrev, onNext, tripId }) {
           onClick={onNext}
           aria-label={t('days.calendar_next')}
         >
-          ›
+          <Icon name="chevronRight" size={16} />
         </Button>
       </div>
       {totalGoals === 0 && <p className="t-meta calendar__empty">{t('days.calendar_empty')}</p>}

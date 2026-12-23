@@ -1,25 +1,21 @@
 import { useTranslation } from 'react-i18next'
 
 const TRIP_STATUS = {
-  planned: { kind: 'planned', icon: '◷', key: 'trip.status_planned' },
-  active: { kind: 'active', icon: '●', key: 'trip.status_active' },
-  completed: { kind: 'done', icon: '✓', key: 'trip.status_completed' },
+  planned: { kind: 'planned', key: 'trip.status_planned' },
+  active: { kind: 'active', key: 'trip.status_active' },
+  completed: { kind: 'done', key: 'trip.status_completed' },
 }
 
 const TICKET_STATUS = {
-  required: { kind: 'planned', icon: '○', key: 'tickets.status_required' },
-  booked: { kind: 'active', icon: '◐', key: 'tickets.status_booked' },
-  purchased: { kind: 'done', icon: '✓', key: 'tickets.status_purchased' },
+  required: { kind: 'planned', key: 'tickets.status_required' },
+  booked: { kind: 'active', key: 'tickets.status_booked' },
+  purchased: { kind: 'done', key: 'tickets.status_purchased' },
 }
 
-export function Chip({ kind = 'planned', icon, children }) {
+export function Chip({ kind = 'planned', dot = true, children }) {
   return (
     <span className={`chip chip--${kind} t-label`}>
-      {icon && (
-        <span className="chip__icon" aria-hidden="true">
-          {icon}
-        </span>
-      )}
+      {dot && <span className="chip__dot" aria-hidden="true" />}
       <span>{children}</span>
     </span>
   )
@@ -28,21 +24,13 @@ export function Chip({ kind = 'planned', icon, children }) {
 export function TripStatusChip({ status }) {
   const { t } = useTranslation()
   const meta = TRIP_STATUS[status] ?? TRIP_STATUS.planned
-  return (
-    <Chip kind={meta.kind} icon={meta.icon}>
-      {t(meta.key)}
-    </Chip>
-  )
+  return <Chip kind={meta.kind}>{t(meta.key)}</Chip>
 }
 
 export function TicketStatusChip({ status }) {
   const { t } = useTranslation()
   const meta = TICKET_STATUS[status] ?? TICKET_STATUS.required
-  return (
-    <Chip kind={meta.kind} icon={meta.icon}>
-      {t(meta.key)}
-    </Chip>
-  )
+  return <Chip kind={meta.kind}>{t(meta.key)}</Chip>
 }
 
 export function tripStatusMeta(status) {

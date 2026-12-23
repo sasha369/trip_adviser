@@ -90,6 +90,19 @@ function fieldMessage(value) {
   return String(value)
 }
 
+/** Не показываем HTML-страницы ошибок (nginx/прокси) как текст ошибки. */
+function plainText(value) {
+  if (typeof value !== 'string') return null
+  const trimmed = value.trim()
+  if (!trimmed || trimmed.startsWith('<')) return null
+  return trimmed
+}
+
+/** Коды ошибок, текст для которых задаёт фронтенд (локальная локализация). */
+const ERROR_CODE_KEYS = {
+  service_unavailable: 'common.service_unavailable',
+}
+
 export function extractError(error) {
   const body = error?.response?.data
   const normalized = body && typeof body === 'object' && !Array.isArray(body) ? body : {}
@@ -102,10 +115,14 @@ export function extractError(error) {
   } else if (Array.isArray(normalized.fields)) {
     fields.non_field_errors = fieldMessage(normalized.fields)
   }
+  const codeMessage = ERROR_CODE_KEYS[normalized.code]
+    ? i18n.t(ERROR_CODE_KEYS[normalized.code])
+    : null
   const detail =
-    (typeof normalized.detail === 'string' && normalized.detail) ||
+    codeMessage ||
+    plainText(normalized.detail) ||
     fieldMessage(normalized.detail) ||
-    (body && typeof body === 'string' ? body : null) ||
+    plainText(body) ||
     (Array.isArray(body) ? fieldMessage(body) : null) ||
     (error?.code === 'ECONNABORTED' || !error?.response
       ? i18n.t('common.network_error')

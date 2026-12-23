@@ -17,581 +17,581 @@ msgstr ""
 
 #: accounts/models.py:13
 msgid "имя"
-msgstr ""
+msgstr "name"
 
 #: accounts/models.py:15 notifications/models.py:52
 msgid "email"
-msgstr ""
+msgstr "email"
 
 #: accounts/models.py:17
 msgid "Пользователь с таким email уже существует."
-msgstr ""
+msgstr "User with this email already exists."
 
 #: accounts/models.py:26
 msgid "Пользователь"
-msgstr ""
+msgstr "User"
 
 #: accounts/models.py:27
 msgid "Пользователи"
-msgstr ""
+msgstr "Users"
 
 #: accounts/models.py:41 notifications/models.py:14 notifications/models.py:38
 #: packing/models.py:54 trips/models.py:19
 msgid "пользователь"
-msgstr ""
+msgstr "user"
 
 #: accounts/models.py:48
 msgid "Путник"
-msgstr ""
+msgstr "Traveler"
 
 #: accounts/models.py:49
 msgid "Путники"
-msgstr ""
+msgstr "Travelers"
 
 #: accounts/serializers.py:41
 msgid "Этот email уже зарегистрирован"
-msgstr ""
+msgstr "This email is already registered"
 
 #: accounts/serializers.py:90
 msgid "Ссылка устарела или неверна"
-msgstr ""
+msgstr "The link is outdated or incorrect"
 
 #: accounts/views.py:66
 msgid "Неверный email или пароль"
-msgstr ""
+msgstr "Incorrect email or password"
 
 #: accounts/views.py:91
 msgid "Пользователь с таким email не найден"
-msgstr ""
+msgstr "No user with this email was found"
 
 #: accounts/views.py:96
 msgid "Сброс пароля"
-msgstr ""
+msgstr "Password reset"
 
 #: accounts/views.py:97
 #, python-format
 msgid "Код для сброса пароля: %(token)s"
-msgstr ""
+msgstr "Code for password reset : %(token)s"
 
 #: accounts/views.py:102
 msgid "Письмо отправлено"
-msgstr ""
+msgstr "Email sent"
 
 #: accounts/views.py:119
 msgid "Пароль успешно изменен"
-msgstr ""
+msgstr "Password successfully changed"
 
 #: backend/settings.py:161
 msgid "Русский"
-msgstr ""
+msgstr "Russian"
 
 #: backend/settings.py:161
 msgid "Английский"
-msgstr ""
+msgstr "English"
 
 #: core/exceptions.py:47
 msgid "Ошибка валидации"
-msgstr ""
+msgstr "Validation error"
 
 #: media/models.py:28 notifications/models.py:45 packing/models.py:27
 #: tickets/models.py:22 trips/models.py:70
 msgid "путешествие"
-msgstr ""
+msgstr "trip"
 
 #: media/models.py:34 trips/models.py:98
 msgid "день"
-msgstr ""
+msgstr "day"
 
 #: media/models.py:42
 msgid "цель"
-msgstr ""
+msgstr "goal"
 
 #: media/models.py:46
 msgid "фото"
-msgstr ""
+msgstr "photo"
 
 #: media/models.py:46
 msgid "видео"
-msgstr ""
+msgstr "video"
 
 #: media/models.py:49
 msgid "оригинальный путь"
-msgstr ""
+msgstr "original path"
 
 #: media/models.py:54
 msgid "путь обложки"
-msgstr ""
+msgstr "thumb path"
 
 #: media/models.py:61
 msgid "размер (байт)"
-msgstr ""
+msgstr "size (bytes)"
 
 #: media/models.py:65 media/models.py:66
 msgid "Медиа"
-msgstr ""
+msgstr "Media"
 
 #: media/serializers.py:94
 msgid "Файл пустой."
-msgstr ""
+msgstr "File is empty."
 
 #: media/serializers.py:97
 msgid "Файл больше 50 МБ."
-msgstr ""
+msgstr "File is larger than 50 MB."
 
 #: media/serializers.py:101
 msgid "Поддерживаются только JPEG, PNG и MP4."
-msgstr ""
+msgstr "Only JPEG, PNG and MP4 are supported."
 
 #: media/serializers.py:110 media/serializers.py:158
 msgid "Не удалось определить поездку."
-msgstr ""
+msgstr "Could not identify the trip."
 
 #: media/serializers.py:118
 msgid "День относится к другой поездке."
-msgstr ""
+msgstr "The day belongs to a different trip."
 
 #: media/serializers.py:124
 msgid "Цель относится к другой поездке."
-msgstr ""
+msgstr "The goal belongs to a different trip."
 
 #: media/serializers.py:133
 msgid "Цель относится к другому дню."
-msgstr ""
+msgstr "The goal belongs to a different day."
 
 #: media/serializers.py:144
 #, python-format
 msgid "Для этого файла тип должен быть «%(kind)s»."
-msgstr ""
+msgstr "Format for this file should be «%(kind)s»."
 
 #: media/tasks.py:31
 msgid "Не удалось прочитать изображение"
-msgstr ""
+msgstr "Unable to read the image."
 
 #: media/views.py:81
 msgid "Без дня"
-msgstr ""
+msgstr "Without a day"
 
 #: notifications/models.py:21
 msgid "частота напоминания (секунды)"
-msgstr ""
+msgstr "reminder frequency (seconds)"
 
 #: notifications/models.py:22
 msgid "стандарт — сутки"
-msgstr ""
+msgstr "default — 24 hours"
 
 #: notifications/models.py:26 notifications/models.py:27
 msgid "Настройки уведомлений"
-msgstr ""
+msgstr "Notification preferences"
 
 #: notifications/models.py:53
 msgid "пуш"
-msgstr ""
+msgstr "push"
 
 #: notifications/models.py:59
 msgid "канал"
-msgstr ""
+msgstr "channel"
 
 #: notifications/models.py:62
 msgid "покупка билетов"
-msgstr ""
+msgstr "ticket purchase"
 
 #: notifications/models.py:63
 msgid "важные вещи"
-msgstr ""
+msgstr "important items"
 
 #: notifications/models.py:64
 msgid "событие дня"
-msgstr ""
+msgstr "event of the day"
 
 #: notifications/models.py:65
 msgid "после поездки"
-msgstr ""
+msgstr "after trip"
 
 #: notifications/models.py:71
 msgid "тип"
-msgstr ""
+msgstr "type"
 
 #: notifications/models.py:73
 msgid "время отправки"
-msgstr ""
+msgstr "dispatch time"
 
 #: notifications/models.py:81
 msgid "Ожидает отправки"
-msgstr ""
+msgstr "Waiting forr dispatch"
 
 #: notifications/models.py:82
 msgid "Отправлено"
-msgstr ""
+msgstr "Sent"
 
 #: notifications/models.py:83 tickets/models.py:118
 msgid "Ошибка"
-msgstr ""
+msgstr "Error"
 
 #: notifications/models.py:94
 msgid "История уведомления"
-msgstr ""
+msgstr "Notification log"
 
 #: notifications/models.py:95
 msgid "Истории уведомлений"
-msgstr ""
+msgstr "Notification logs"
 
 #: notifications/tasks.py:114
 #, python-format
 msgid "Билеты для «%(title)s»"
-msgstr ""
+msgstr "Tickets for «%(title)s»"
 
 #: notifications/tasks.py:115
 msgid "Есть некупленные билеты. Проверьте цепочки и статусы."
-msgstr ""
+msgstr "There are unpurchased tickets. Check the sequences and statuses."
 
 #: notifications/tasks.py:131
 #, python-format
 msgid "Вещи для «%(title)s»"
-msgstr ""
+msgstr "Items for «%(title)s»"
 
 #: notifications/tasks.py:132
 msgid "Есть важные вещи, которые ещё не упакованы."
-msgstr ""
+msgstr "There are important items that haven’t been packed yet."
 
 #: notifications/tasks.py:154
 #, python-format
 msgid "Событие дня %(date)s в %(time)s"
-msgstr ""
+msgstr "Event of the %(date)s day at %(time)s"
 
 #: notifications/tasks.py:172
 #, python-format
 msgid "Как прошла поездка «%(title)s»?"
-msgstr ""
+msgstr "How did the trip «%(title)s» go?"
 
 #: notifications/tasks.py:173
 msgid "Можно добавить медиа и завершить путешествие."
-msgstr ""
+msgstr "You can add media and complete the trip."
 
 #: notifications/views.py:87
 msgid "Подписка сохранена"
-msgstr ""
+msgstr "Subscription saved"
 
 #: packing/models.py:10
 msgid "одежда"
-msgstr ""
+msgstr "clothes"
 
 #: packing/models.py:11
 msgid "техника"
-msgstr ""
+msgstr "technics"
 
 #: packing/models.py:12
 msgid "документы"
-msgstr ""
+msgstr "documents"
 
 #: packing/models.py:13
 msgid "еда"
-msgstr ""
+msgstr "food"
 
 #: packing/models.py:14
 msgid "другое"
-msgstr ""
+msgstr "other"
 
 #: packing/models.py:36 packing/models.py:88
 msgid "важно"
-msgstr ""
+msgstr "important"
 
 #: packing/models.py:37
 msgid "упаковано"
-msgstr ""
+msgstr "packed"
 
 #: packing/models.py:41
 msgid "Вещь"
-msgstr ""
+msgstr "Item"
 
 #: packing/models.py:42
 msgid "Вещи"
-msgstr ""
+msgstr "Items"
 
 #: packing/models.py:64 packing/models.py:79
 msgid "Шаблон списка вещей"
-msgstr ""
+msgstr "Items template"
 
 #: packing/models.py:65
 msgid "Шаблоны списков вещей"
-msgstr ""
+msgstr "Items templates"
 
 #: packing/models.py:92
 msgid "Вещь из шаблона"
-msgstr ""
+msgstr "Template item"
 
 #: packing/models.py:93
 msgid "Вещи из шаблона"
-msgstr ""
+msgstr "Template items"
 
 #: packing/views.py:68
 msgid "Нельзя менять системные шаблоны"
-msgstr ""
+msgstr "System templates cannot be changed"
 
 #: tickets/models.py:27
 msgid "Туда"
-msgstr ""
+msgstr "There"
 
 #: tickets/models.py:28
 msgid "Обратно"
-msgstr ""
+msgstr "Back"
 
 #: tickets/models.py:29
 msgid "Промежуточная"
-msgstr ""
+msgstr "Transitional"
 
 #: tickets/models.py:32
 msgid "направление"
-msgstr ""
+msgstr "direction"
 
 #: tickets/models.py:36
 msgid "Группа билетов"
-msgstr ""
+msgstr "Ticket group"
 
 #: tickets/models.py:37
 msgid "Группы билетов"
-msgstr ""
+msgstr "Ticket groups"
 
 #: tickets/models.py:56
 msgid "группа билетов"
-msgstr ""
+msgstr "ticket group"
 
 #: tickets/models.py:61
 msgid "Самолёт"
-msgstr ""
+msgstr "Plane"
 
 #: tickets/models.py:62
 msgid "Автобус"
-msgstr ""
+msgstr "Bus"
 
 #: tickets/models.py:63
 msgid "Поезд"
-msgstr ""
+msgstr "Train"
 
 #: tickets/models.py:64
 msgid "Автомобиль"
-msgstr ""
+msgstr "Car"
 
 #: tickets/models.py:67
 msgid "тип транспорта"
-msgstr ""
+msgstr "transport type"
 
 #: tickets/models.py:70
 msgid "время отправления"
-msgstr ""
+msgstr "departure time"
 
 #: tickets/models.py:73
 msgid "время прибытия"
-msgstr ""
+msgstr "arrival time"
 
 #: tickets/models.py:75
 msgid "пункт отправления"
-msgstr ""
+msgstr "departure point"
 
 #: tickets/models.py:76
 msgid "пункт прибытия"
-msgstr ""
+msgstr "arrival point"
 
 #: tickets/models.py:77
 msgid "номер рейса / поезда"
-msgstr ""
+msgstr "flight / train number"
 
 #: tickets/models.py:78
 msgid "место / вагон"
-msgstr ""
+msgstr "seat / carriage"
 
 #: tickets/models.py:80
 msgid "Требуется купить"
-msgstr ""
+msgstr "Purchase required"
 
 #: tickets/models.py:81
 msgid "Забронирован"
-msgstr ""
+msgstr "Booked"
 
 #: tickets/models.py:82
 msgid "Куплен"
-msgstr ""
+msgstr "Purchased"
 
 #: tickets/models.py:85
 msgid "статус"
-msgstr ""
+msgstr "status"
 
 #: tickets/models.py:88
 msgid "ссылка на электронный билет"
-msgstr ""
+msgstr "link to the e-ticket"
 
 #: tickets/models.py:92 trips/models.py:30
 msgid "путники"
-msgstr ""
+msgstr "travelers"
 
 #: tickets/models.py:96
 msgid "порядок"
-msgstr ""
+msgstr "order"
 
 #: tickets/models.py:99
 msgid "Билет"
-msgstr ""
+msgstr "Ticket"
 
 #: tickets/models.py:100
 msgid "Билеты"
-msgstr ""
+msgstr "Tickets"
 
 #: tickets/models.py:115
 msgid "В очереди"
-msgstr ""
+msgstr "In order"
 
 #: tickets/models.py:116
 msgid "Обрабатывается"
-msgstr ""
+msgstr "Proccessing"
 
 #: tickets/models.py:117
 msgid "Готово"
-msgstr ""
+msgstr "Ready"
 
 #: tickets/models.py:128
 msgid "Текст"
-msgstr ""
+msgstr "Text"
 
 #: tickets/models.py:129
 msgid "Изображение"
-msgstr ""
+msgstr "Image"
 
 #: tickets/models.py:130
 msgid "PDF"
-msgstr ""
+msgstr "PDF"
 
 #: tickets/models.py:149
 msgid "Распознавание билета"
-msgstr ""
+msgstr "Ticket recognition"
 
 #: tickets/models.py:150
 msgid "Распознавания билетов"
-msgstr ""
+msgstr "Ticket recognitions"
 
 #: tickets/serializers.py:54
 msgid "Дата вылета должна быть раньше даты прилета"
-msgstr ""
+msgstr "The departure date must be earlier than the arrival date"
 
 #: tickets/serializers.py:139
 msgid "Передайте либо text, либо file."
-msgstr ""
+msgstr "Provide either text or a file."
 
 #: tickets/serializers.py:143
 msgid "Файл больше 10 МБ."
-msgstr ""
+msgstr "File is larger than 10 MB."
 
 #: tickets/serializers.py:146
 msgid "Поддерживаются JPEG, PNG и PDF."
-msgstr ""
+msgstr "Only JPEG, PNG and PDF are supported."
 
 #: tickets/services.py:29
 msgid "Цепочка не найдена или принадлежит другой поездке"
-msgstr ""
+msgstr "The chain was not found or belongs to a different trip"
 
 #: tickets/services.py:36
 msgid "Направление может быть только outbound, return или layover"
-msgstr ""
+msgstr "The direction can only be outbound, return, or layover."
 
 #: tickets/services.py:67
 msgid "Отсутствует дата отправки"
-msgstr ""
+msgstr "The departure date is missing"
 
 #: tickets/services.py:73
 msgid "Даты билета вне дат путешествия"
-msgstr ""
+msgstr "Ticket dates fall outside the trip dates"
 
 #: tickets/services.py:99
 #, python-format
 msgid "Стыковка %(minutes)s мин < 30 мин"
-msgstr ""
+msgstr "Layover %(minutes)s min < 30 min"
 
 #: tickets/services.py:111
 msgid "Неизвестный статус"
-msgstr ""
+msgstr "Unknown status"
 
 #: tickets/services.py:119
 #, python-format
 msgid "Нельзя перейти %(from_status)s -> %(to_status)s"
-msgstr ""
+msgstr "Cannot transition from %(from_status)s to %(to_status)s"
 
 #: tickets/services.py:139
 #, python-format
 msgid "Неизвестный статус: %(status)s"
-msgstr ""
+msgstr "Unknown status: %(status)s"
 
 #: tickets/services.py:148
 msgid "Цепочка принадлежит другой поездке"
-msgstr ""
+msgstr "The chain belongs to another trip"
 
 #: tickets/tasks.py:52
 msgid "Нет входных данных для распознавания"
-msgstr ""
+msgstr "No input data for recognition"
 
 #: tickets/views.py:35
 #, python-format
 msgid "Не удалось поставить задачу: %(error)s"
-msgstr ""
+msgstr "Failed to set the task: %(error)s"
 
 #: tickets/views.py:82
 msgid "Не удалось распознать билет"
-msgstr ""
+msgstr "Unable to recognize the ticket"
 
 #: tickets/views.py:97
 #, python-format
 msgid "Не распознано поле: %(field)s"
-msgstr ""
+msgstr "Field not recognized: %(field)s"
 
 #: trips/models.py:33
 msgid "Запланировано"
-msgstr ""
+msgstr "Planned"
 
 #: trips/models.py:34
 msgid "Активна"
-msgstr ""
+msgstr "Active"
 
 #: trips/models.py:35
 msgid "Завершена"
-msgstr ""
+msgstr "Finished"
 
 #: trips/models.py:42
 msgid "Путешествие"
-msgstr ""
+msgstr "Trip"
 
 #: trips/models.py:43
 msgid "Путешествия"
-msgstr ""
+msgstr "Trips"
 
 #: trips/models.py:82
 msgid "День"
-msgstr ""
+msgstr "Day"
 
 #: trips/models.py:83
 msgid "Дни"
-msgstr ""
+msgstr "days"
 
 #: trips/models.py:110
 msgid "Цель"
-msgstr ""
+msgstr "Goal"
 
 #: trips/models.py:111
 msgid "Цели"
-msgstr ""
+msgstr "Goals"
 
 #: trips/serializers.py:16
 msgid "Интервал требует времени начала"
-msgstr ""
+msgstr "The interval requires a start time"
 
 #: trips/serializers.py:20
 msgid "Время окончания должно быть позже начала"
-msgstr ""
+msgstr "The end time must be later than the start time"
 
 #: trips/serializers.py:121 trips/serializers.py:142 trips/services.py:73
 msgid "Дата окончания раньше даты начала"
-msgstr ""
+msgstr "End date is earlier than start date"
 
 #: trips/services.py:59
 msgid "В днях за пределами новых дат есть цели - перенесите или удалите их"
-msgstr ""
+msgstr "There are goals set for days outside the new date range — please move or delete them."
 
 #: trips/services.py:178
 msgid "Цель нельзя перенести в день другой поездки"
-msgstr ""
+msgstr "The goal cannot be moved to the day of another trip."

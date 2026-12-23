@@ -26,6 +26,12 @@ COPY . /app/
 WORKDIR /app/main_app
 
 USER root
+# gettext нужен для makemessages/compilemessages; слой отдельный, чтобы не
+# пересобирать pip-зависимости при изменении списка системных пакетов.
+RUN apt-get update && apt-get install -y --no-install-recommends gettext \
+    && rm -rf /var/lib/apt/lists/*
+# Собираем .mo из .po на этапе сборки образа.
+RUN python manage.py compilemessages
 RUN chmod +x ./entrypoint.sh
 
 # Некорневой пользователь; media/static/private должны быть ему доступны.

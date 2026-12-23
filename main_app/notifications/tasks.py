@@ -6,6 +6,7 @@ from django.conf import settings
 from django.core.mail import send_mail
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from trips.models import Trip
 from webpush import send_user_notification
 
@@ -110,8 +111,8 @@ def _ticket_reminder(preference, trip, now, offset):
         preference,
         trip=trip,
         type_="ticket_purchase",
-        title=f"Билеты для «{trip.title}»",
-        message="Есть некупленные билеты. Проверьте цепочки и статусы.",
+        title=_("Билеты для «%(title)s»") % {"title": trip.title},
+        message=_("Есть некупленные билеты. Проверьте цепочки и статусы."),
         dedup_key=f"ticket_purchase:{trip.pk}:{trip.start_date}",
     )
 
@@ -127,8 +128,8 @@ def _packing_reminder(preference, trip, now, offset):
         preference,
         trip=trip,
         type_="packing",
-        title=f"Вещи для «{trip.title}»",
-        message="Есть важные вещи, которые ещё не упакованы.",
+        title=_("Вещи для «%(title)s»") % {"title": trip.title},
+        message=_("Есть важные вещи, которые ещё не упакованы."),
         dedup_key=f"packing:{trip.pk}:{trip.start_date}",
     )
 
@@ -150,7 +151,11 @@ def _day_event_reminders(preference, trip, now, offset, today):
                 trip=trip,
                 type_="day_event",
                 title=goal.title,
-                message=f"Событие дня {day.date:%d.%m.%Y} в {goal.start_time:%H:%M}",
+                message=_("Событие дня %(date)s в %(time)s")
+                % {
+                    "date": f"{day.date:%d.%m.%Y}",
+                    "time": f"{goal.start_time:%H:%M}",
+                },
                 dedup_key=f"day_event:{goal.pk}:{day.date}",
             )
 
@@ -164,8 +169,8 @@ def _post_trip_reminder(preference, trip, now):
         preference,
         trip=trip,
         type_="post_trip",
-        title=f"Как прошла поездка «{trip.title}»?",
-        message="Можно добавить медиа и завершить путешествие.",
+        title=_("Как прошла поездка «%(title)s»?") % {"title": trip.title},
+        message=_("Можно добавить медиа и завершить путешествие."),
         dedup_key=f"post_trip:{trip.pk}",
     )
 

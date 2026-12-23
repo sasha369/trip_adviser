@@ -78,9 +78,9 @@ class NotificationLog(models.Model):
         blank=True,
     )
     STATUS_CHOICES = [
-        ("pending", "pending"),
-        ("sent", "sent"),
-        ("failed", "failed"),
+        ("pending", _("Ожидает отправки")),
+        ("sent", _("Отправлено")),
+        ("failed", _("Ошибка")),
     ]
     status = models.CharField(
         max_length=10,

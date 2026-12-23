@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from accounts.models import Traveler
+from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from .models import Ticket, TicketExtraction, TicketGroup
@@ -50,7 +51,7 @@ class _TicketFormMixin:
         arrive = attrs.get("arrival_at", getattr(self.instance, "arrival_at", None))
         if depart and arrive and depart >= arrive:
             raise serializers.ValidationError(
-                {"departure_at": "Дата вылета должна быть раньше даты прилета"}
+                {"departure_at": _("Дата вылета должна быть раньше даты прилета")}
             )
         return attrs
 
@@ -135,14 +136,14 @@ class TicketExtractionCreateSerializer(serializers.Serializer):
         file = attrs.get("file")
 
         if bool(text) == bool(file):
-            raise serializers.ValidationError("Передайте либо text, либо file.")
+            raise serializers.ValidationError(_("Передайте либо text, либо file."))
 
         if file is not None:
             if file.size > MAX_EXTRACTION_FILE_SIZE:
-                raise serializers.ValidationError({"file": "Файл больше 10 МБ."})
+                raise serializers.ValidationError({"file": _("Файл больше 10 МБ.")})
             if _detect_extraction_source(file) is None:
                 raise serializers.ValidationError(
-                    {"file": "Поддерживаются JPEG, PNG и PDF."}
+                    {"file": _("Поддерживаются JPEG, PNG и PDF.")}
                 )
 
         return attrs

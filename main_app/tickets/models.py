@@ -19,22 +19,22 @@ class TicketGroup(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     trip = models.ForeignKey(
         "trips.Trip",
-        verbose_name=_("trip"),
+        verbose_name=_("путешествие"),
         on_delete=models.CASCADE,
         related_name="ticket_groups",
     )
     DIRECTION_CHOICES = [
-        ("outbound", "outbound"),
-        ("return", "return"),
-        ("layover", "layover"),
+        ("outbound", _("Туда")),
+        ("return", _("Обратно")),
+        ("layover", _("Промежуточная")),
     ]
     direction = models.CharField(
-        _("direction"), max_length=20, choices=DIRECTION_CHOICES, default="outbound"
+        _("направление"), max_length=20, choices=DIRECTION_CHOICES, default="outbound"
     )
 
     class Meta:
-        verbose_name = _("TicketGroup")
-        verbose_name_plural = _("TicketGroups")
+        verbose_name = _("Группа билетов")
+        verbose_name_plural = _("Группы билетов")
         constraints = [
             models.UniqueConstraint(
                 fields=["trip", "direction"],
@@ -53,51 +53,51 @@ class Ticket(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     group = models.ForeignKey(
         TicketGroup,
-        verbose_name=_("ticket group"),
+        verbose_name=_("группа билетов"),
         on_delete=models.CASCADE,
         related_name="tickets",
     )
     TRANSPORT_CHOICES = [
-        ("plane", "plane"),
-        ("bus", "bus"),
-        ("train", "train"),
-        ("car", "car"),
+        ("plane", _("Самолёт")),
+        ("bus", _("Автобус")),
+        ("train", _("Поезд")),
+        ("car", _("Автомобиль")),
     ]
     transport_type = models.CharField(
-        _("transport type"), max_length=10, choices=TRANSPORT_CHOICES, default="train"
+        _("тип транспорта"), max_length=10, choices=TRANSPORT_CHOICES, default="train"
     )
     departure_at = models.DateTimeField(
-        _("departure time"), auto_now=False, auto_now_add=False
+        _("время отправления"), auto_now=False, auto_now_add=False
     )
     arrival_at = models.DateTimeField(
-        _("arrival time"), auto_now=False, auto_now_add=False
+        _("время прибытия"), auto_now=False, auto_now_add=False
     )
-    origin_point = models.CharField(_("origin"), max_length=200)
-    destination_point = models.CharField(_("destination"), max_length=200)
-    route_number = models.CharField(_("route number"), max_length=20)
-    seat = models.CharField(_("seat"), max_length=20)
+    origin_point = models.CharField(_("пункт отправления"), max_length=200)
+    destination_point = models.CharField(_("пункт прибытия"), max_length=200)
+    route_number = models.CharField(_("номер рейса / поезда"), max_length=20)
+    seat = models.CharField(_("место / вагон"), max_length=20)
     STATUS_CHOICES = [
-        ("required", "required"),
-        ("booked", "booked"),
-        ("purchased", "purchased"),
+        ("required", _("Требуется купить")),
+        ("booked", _("Забронирован")),
+        ("purchased", _("Куплен")),
     ]
     status = models.CharField(
-        _("status"), max_length=20, choices=STATUS_CHOICES, default="required"
+        _("статус"), max_length=20, choices=STATUS_CHOICES, default="required"
     )
     ticket_file_link = models.URLField(
-        _("ticket file link"), max_length=200, blank=True, null=True
+        _("ссылка на электронный билет"), max_length=200, blank=True, null=True
     )
     travelers = models.ManyToManyField(
         "accounts.Traveler",
-        verbose_name=_("traveler"),
+        verbose_name=_("путники"),
         blank=True,
         related_name="tickets",
     )
-    order = models.PositiveIntegerField(_("order"), default=0, db_index=True)
+    order = models.PositiveIntegerField(_("порядок"), default=0, db_index=True)
 
     class Meta:
-        verbose_name = _("Ticket")
-        verbose_name_plural = _("Tickets")
+        verbose_name = _("Билет")
+        verbose_name_plural = _("Билеты")
         ordering = ["order", "id"]
 
     def __str__(self):
@@ -112,10 +112,10 @@ class TicketExtraction(models.Model):
         related_name="ticket_extractions",
     )
     STATUS_CHOICES = [
-        ("queued", "queued"),
-        ("processing", "processing"),
-        ("ready", "ready"),
-        ("failed", "failed"),
+        ("queued", _("В очереди")),
+        ("processing", _("Обрабатывается")),
+        ("ready", _("Готово")),
+        ("failed", _("Ошибка")),
     ]
     status = models.CharField(
         max_length=20,
@@ -125,9 +125,9 @@ class TicketExtraction(models.Model):
     )
 
     SOURCE_CHOICES = [
-        ("text", "text"),
-        ("image", "image"),
-        ("pdf", "pdf"),
+        ("text", _("Текст")),
+        ("image", _("Изображение")),
+        ("pdf", _("PDF")),
     ]
     source = models.CharField(max_length=10, choices=SOURCE_CHOICES)
     input_text = models.TextField(blank=True)

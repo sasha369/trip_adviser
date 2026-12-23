@@ -1,4 +1,5 @@
 import axios from 'axios'
+import i18n from '../i18n'
 
 /*
  * HTTP-слой (architecture §7/§9): Axios, интерсепторы JWT-refresh и request-id.
@@ -39,9 +40,17 @@ export const api = axios.create({
   timeout: 20000,
 })
 
+/** Язык интерфейса для Django LocaleMiddleware (gettext на бэкенде). */
+function currentLanguage() {
+  return String(i18n.resolvedLanguage || i18n.language || 'ru').startsWith('en')
+    ? 'en'
+    : 'ru'
+}
+
 api.interceptors.request.use((config) => {
   const token = tokenProvider.current()
   if (token) config.headers.Authorization = `Bearer ${token}`
+  config.headers['Accept-Language'] = currentLanguage()
   // request-id (§9 observability): клиент ставит id, бэкенд прокидывает его в логи/Celery
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
     config.headers['X-Request-Id'] = crypto.randomUUID()
@@ -99,8 +108,8 @@ export function extractError(error) {
     (body && typeof body === 'string' ? body : null) ||
     (Array.isArray(body) ? fieldMessage(body) : null) ||
     (error?.code === 'ECONNABORTED' || !error?.response
-      ? 'Не удалось выполнить запрос. Проверьте соединение.'
-      : 'Не удалось выполнить запрос.')
+      ? i18n.t('common.network_error')
+      : i18n.t('common.request_error'))
   return {
     code: normalized.code ?? 'network_error',
     detail,

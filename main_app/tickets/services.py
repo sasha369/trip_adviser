@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from core.exceptions import DomainError
 from django.db import transaction
+from django.utils.translation import gettext as _
 
 from .models import Ticket, TicketGroup
 
@@ -25,14 +26,14 @@ def get_or_create_group(
         if group is None:
             raise DomainError(
                 "group_not_found",
-                "Цепочка не найдена или принадлежит другой поездке",
+                _("Цепочка не найдена или принадлежит другой поездке"),
                 fields={"group_id": ["not_found"]},
             )
         return group
     if direction not in {"outbound", "return", "layover"}:
         raise DomainError(
             "invalid_direction",
-            "Направление может быть только outbound, return или layover",
+            _("Направление может быть только outbound, return или layover"),
         )
     if direction in {"outbound", "return"}:
         group, _ = TicketGroup.objects.get_or_create(trip=trip, direction=direction)
@@ -63,13 +64,13 @@ def _validate_ticket(*, trip, departure_at) -> None:
     if departure_at is None:
         raise DomainError(
             "ticket_dates_missing",
-            "Отсутствует дата отправки",
+            _("Отсутствует дата отправки"),
             fields={"departure_at": ["required"]},
         )
     if not (trip.start_date <= departure_at.date() <= trip.end_date):
         raise DomainError(
             "ticket_dates_outside",
-            "Даты билета вне дат путешествия",
+            _("Даты билета вне дат путешествия"),
             fields={"departure_at": ["outside_trip_dates"]},
         )
 
@@ -95,7 +96,8 @@ def _validate_chain(group) -> None:
         first = violations[0]
         raise DomainError(
             "connection_gap",
-            f"Стыковка {first['gap_minutes']} мин < 30 мин",
+            _("Стыковка %(minutes)s мин < 30 мин")
+            % {"minutes": first["gap_minutes"]},
             fields={"order": ["connection_gap"], "departure_at": ["connection_gap"]},
         )
 
@@ -106,7 +108,7 @@ def _validate_chain(group) -> None:
 def set_ticket_status(ticket, new_status: str) -> Ticket:
     if new_status not in STATUSES:
         raise DomainError(
-            "invalid_status", "Неизвестный статус", fields={"status": ["invalid"]}
+            "invalid_status", _("Неизвестный статус"), fields={"status": ["invalid"]}
         )
     if new_status == ticket.status:
         return ticket
@@ -114,7 +116,8 @@ def set_ticket_status(ticket, new_status: str) -> Ticket:
     if new_status not in allowed:
         raise DomainError(
             "invalid_status_transition",
-            f"Нельзя перейти {ticket.status} -> {new_status}",
+            _("Нельзя перейти %(from_status)s -> %(to_status)s")
+            % {"from_status": ticket.status, "to_status": new_status},
             fields={"status": ["invalid_transition"]},
         )
     ticket.status = new_status
@@ -133,7 +136,7 @@ def create_ticket(*, trip, data, for_all_travelers: bool = False) -> Ticket:
     if status is not None and status not in STATUSES:
         raise DomainError(
             "invalid_status",
-            f"Неизвестный статус: {status}",
+            _("Неизвестный статус: %(status)s") % {"status": status},
             fields={"status": ["invalid"]},
         )
 
@@ -142,7 +145,7 @@ def create_ticket(*, trip, data, for_all_travelers: bool = False) -> Ticket:
     elif group.trip_id != trip.id:
         raise DomainError(
             "group_not_found",
-            "Цепочка принадлежит другой поездке",
+            _("Цепочка принадлежит другой поездке"),
             fields={"group": ["not_found"]},
         )
 

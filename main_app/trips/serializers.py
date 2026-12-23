@@ -1,4 +1,5 @@
 from accounts.models import Traveler
+from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from .models import Day, Goal, Trip
@@ -12,11 +13,11 @@ class _IntervalMixin:
         end = attrs.get("end_time", getattr(self.instance, "end_time", None))
         if end and not start:
             raise serializers.ValidationError(
-                {"end_time": "Интервал требует времени начала"}
+                {"end_time": _("Интервал требует времени начала")}
             )
         if start and end and end <= start:
             raise serializers.ValidationError(
-                {"end_time": "Время окончания должно быть позже начала"}
+                {"end_time": _("Время окончания должно быть позже начала")}
             )
         return attrs
 
@@ -117,7 +118,7 @@ class TripSerializer(serializers.ModelSerializer):
         end = attrs.get("end_date", getattr(self.instance, "end_date", None))
         if start and end and end < start:
             raise serializers.ValidationError(
-                {"end_date": "Дата окончания раньше даты начала"}
+                {"end_date": _("Дата окончания раньше даты начала")}
             )
         if "status" in attrs:
             attrs["status_manual"] = True
@@ -138,6 +139,6 @@ class CopyTripSerializer(serializers.Serializer):
     def validate(self, attrs):
         if attrs["end_date"] < attrs["start_date"]:
             raise serializers.ValidationError(
-                {"end_date": "Дата окончания раньше даты начала"}
+                {"end_date": _("Дата окончания раньше даты начала")}
             )
         return attrs

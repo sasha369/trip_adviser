@@ -155,9 +155,8 @@ def parse_ticket_text(text: str) -> dict:
             if arrival_at:
                 result["arrival_at"] = arrival_at
 
-    result["warnings"] = [
-        f"Не распознано поле: {field}"
-        for field in REQUIRED_FIELDS
-        if field not in result
-    ]
+    # В результате храним коды нераспознанных полей, а не готовый текст:
+    # человекочитаемую подпись на нужном языке собирает API при отдаче
+    # (см. ExtractResultView), т.к. задача OCR выполняется без HTTP-запроса.
+    result["warnings"] = [field for field in REQUIRED_FIELDS if field not in result]
     return result

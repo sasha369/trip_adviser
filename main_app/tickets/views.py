@@ -3,6 +3,7 @@ import logging
 from core.views import OwnedViewSet
 from django.db import transaction
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext as _
 from rest_framework import generics, status
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
@@ -12,6 +13,7 @@ from trips.models import Trip
 
 from . import services
 from .models import Ticket, TicketExtraction
+from .parsing import REQUIRED_FIELDS
 from .serializers import (
     TicketCreateSerializer,
     TicketExtractionCreateSerializer,
@@ -30,7 +32,7 @@ def _enqueue_extraction(extraction_id: str) -> None:
         logger.exception("Не удалось поставить OCR-задачу %s", extraction_id)
         TicketExtraction.objects.filter(pk=extraction_id).update(
             status="failed",
-            error=f"Не удалось поставить задачу: {exc}"[:255],
+            error=(_("Не удалось поставить задачу: %(error)s") % {"error": exc})[:255],
         )
 
 
@@ -75,11 +77,28 @@ class ExtractResultView(APIView):
         }
 
         if extraction.status == "ready":
-            payload["result"] = extraction.result
+            payload["result"] = self._localize_result(extraction.result)
         elif extraction.status == "failed":
-            payload["detail"] = extraction.error or "Не удалось распознать билет"
+            payload["detail"] = extraction.error or _("Не удалось распознать билет")
 
         return Response(payload)
+
+    @staticmethod
+    def _localize_result(result):
+        """Переводит коды предупреждений OCR в текст на языке запроса."""
+        if not isinstance(result, dict):
+            return result
+        warnings = result.get("warnings")
+        if not isinstance(warnings, list):
+            return result
+        translated = []
+        for item in warnings:
+            if isinstance(item, str) and item in REQUIRED_FIELDS:
+                translated.append(_("Не распознано поле: %(field)s") % {"field": item})
+            else:
+                # Старые записи могли сохранить уже готовый текст.
+                translated.append(item)
+        return {**result, "warnings": translated}
 
 
 class TripTicketListCreateView(generics.ListCreateAPIView):

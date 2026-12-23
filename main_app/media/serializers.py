@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from django.utils.translation import gettext as _
 from rest_framework import serializers
 from trips.models import Day, Goal
 
@@ -90,13 +91,15 @@ class MediaSerializer(serializers.ModelSerializer):
 
     def validate_original_path(self, value):
         if not value.size:
-            raise serializers.ValidationError("Файл пустой.")
+            raise serializers.ValidationError(_("Файл пустой."))
 
         if value.size > MAX_UPLOAD_SIZE:
-            raise serializers.ValidationError("Файл больше 50 МБ.")
+            raise serializers.ValidationError(_("Файл больше 50 МБ."))
 
         if detect_kind(value) is None:
-            raise serializers.ValidationError("Поддерживаются только JPEG, PNG и MP4.")
+            raise serializers.ValidationError(
+                _("Поддерживаются только JPEG, PNG и MP4.")
+            )
 
         return value
 
@@ -104,7 +107,7 @@ class MediaSerializer(serializers.ModelSerializer):
         trip = self.context.get("trip") or getattr(self.instance, "trip", None)
         if trip is None:
             raise serializers.ValidationError(
-                {"trip": "Не удалось определить поездку."}
+                {"trip": _("Не удалось определить поездку.")}
             )
 
         day = attrs.get("day", getattr(self.instance, "day", None))
@@ -112,13 +115,13 @@ class MediaSerializer(serializers.ModelSerializer):
 
         if day is not None and day.trip_id != trip.id:
             raise serializers.ValidationError(
-                {"day": "День относится к другой поездке."}
+                {"day": _("День относится к другой поездке.")}
             )
 
         if goal is not None:
             if goal.day.trip_id != trip.id:
                 raise serializers.ValidationError(
-                    {"goal": "Цель относится к другой поездке."}
+                    {"goal": _("Цель относится к другой поездке.")}
                 )
 
             if day is None:
@@ -127,7 +130,7 @@ class MediaSerializer(serializers.ModelSerializer):
                 day = goal.day
             elif goal.day_id != day.id:
                 raise serializers.ValidationError(
-                    {"goal": "Цель относится к другому дню."}
+                    {"goal": _("Цель относится к другому дню.")}
                 )
 
         upload = attrs.get("original_path")
@@ -137,7 +140,10 @@ class MediaSerializer(serializers.ModelSerializer):
 
             if declared is not None and declared != detected:
                 raise serializers.ValidationError(
-                    {"kind": f"Для этого файла тип должен быть «{detected}»."}
+                    {
+                        "kind": _("Для этого файла тип должен быть «%(kind)s».")
+                        % {"kind": detected}
+                    }
                 )
 
             # Клиент может не передавать kind — ставим определённый сервером.
@@ -149,7 +155,7 @@ class MediaSerializer(serializers.ModelSerializer):
         trip = validated_data.pop("trip", None) or self.context.get("trip")
         if trip is None:
             raise serializers.ValidationError(
-                {"trip": "Не удалось определить поездку."}
+                {"trip": _("Не удалось определить поездку.")}
             )
 
         original = validated_data.pop("original_path")

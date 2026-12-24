@@ -61,7 +61,7 @@ export function LoginPage() {
         <Button type="submit" block loading={submitting}>
           {t('auth.submit_login')}
         </Button>
-        <p className="t-meta" style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
+        <p className="t-meta auth-links">
           <Link to="/register">{t('auth.to_register')}</Link>
           <Link to="/reset">{t('auth.to_reset')}</Link>
         </p>

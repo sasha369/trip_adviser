@@ -9,6 +9,7 @@ import axios from 'axios'
 const tokenProvider = { current: () => null }
 let refreshAction = null
 let onUnauthorized = null
+let refreshPromise = null
 
 export function configureApi({ getToken, refresh, unauthorized }) {
   if (getToken) tokenProvider.current = getToken
@@ -16,16 +17,35 @@ export function configureApi({ getToken, refresh, unauthorized }) {
   if (unauthorized) onUnauthorized = unauthorized
 }
 
+/** Один общий refresh для параллельных 401, чтобы не дёргать /auth/refresh пачкой. */
+function refreshAccess() {
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      try {
+        return await refreshAction()
+      } catch (error) {
+        onUnauthorized?.(error)
+        return null
+      } finally {
+        refreshPromise = null
+      }
+    })()
+  }
+  return refreshPromise
+}
+
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? '/api',
-  timeout: 15000,
+  timeout: 20000,
 })
 
 api.interceptors.request.use((config) => {
   const token = tokenProvider.current()
   if (token) config.headers.Authorization = `Bearer ${token}`
-  // request-id (§9 observability): клиент ставит id, бэкенд прокидывает его в логи/Селery
-  config.headers['X-Request-Id'] = crypto.randomUUID()
+  // request-id (§9 observability): клиент ставит id, бэкенд прокидывает его в логи/Celery
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    config.headers['X-Request-Id'] = crypto.randomUUID()
+  }
   return config
 })
 
@@ -39,29 +59,59 @@ api.interceptors.response.use(
     // Обновление access по refresh и однократный ретрай исходного запроса (§7 refresh)
     if (status === 401 && refreshAction && !original._retried && !isAuthPath) {
       original._retried = true
-      const refreshed = await refreshAction().catch((e) => {
-        onUnauthorized?.(e)
-        return null
-      })
+      const refreshed = await refreshAccess()
       if (refreshed) return api(original)
+    } else if (status === 401 && !isAuthPath) {
+      onUnauthorized?.(error)
     }
 
-    if (status === 401 && !refreshAction) onUnauthorized?.(error)
     return Promise.reject(error)
   },
 )
 
 /**
  * Единый формат ошибок §9: {code, detail, fields}.
- * Возвращает нормализованный объект для UI: инлайн-ошибки полей +
- * alert-текст сверху.
+ * Возвращает нормализованный объект для UI: инлайн-ошибки полей + alert-текст.
+ * DRF может вернуть в поле массив строк — приводим к строке.
  */
+function fieldMessage(value) {
+  if (value == null) return undefined
+  if (Array.isArray(value)) return value.map(String).join(' ')
+  if (typeof value === 'object') return Object.values(value).map(fieldMessage).filter(Boolean).join(' ')
+  return String(value)
+}
+
 export function extractError(error) {
-  const body = error.response?.data ?? {}
-  return {
-    code: body.code ?? 'network_error',
-    detail: body.detail ?? 'Не удалось выполнить запрос. Проверьте соединение.',
-    fields: body.fields ?? {},
-    status: error.response?.status ?? 0,
+  const body = error?.response?.data
+  const normalized = body && typeof body === 'object' && !Array.isArray(body) ? body : {}
+  const fields = {}
+  if (normalized.fields && typeof normalized.fields === 'object' && !Array.isArray(normalized.fields)) {
+    for (const [key, value] of Object.entries(normalized.fields)) {
+      const message = fieldMessage(value)
+      if (message) fields[key] = message
+    }
+  } else if (Array.isArray(normalized.fields)) {
+    fields.non_field_errors = fieldMessage(normalized.fields)
   }
+  const detail =
+    (typeof normalized.detail === 'string' && normalized.detail) ||
+    fieldMessage(normalized.detail) ||
+    (body && typeof body === 'string' ? body : null) ||
+    (Array.isArray(body) ? fieldMessage(body) : null) ||
+    (error?.code === 'ECONNABORTED' || !error?.response
+      ? 'Не удалось выполнить запрос. Проверьте соединение.'
+      : 'Не удалось выполнить запрос.')
+  return {
+    code: normalized.code ?? 'network_error',
+    detail,
+    fields,
+    status: error?.response?.status ?? 0,
+  }
+}
+
+/** DRF list может быть как массивом, так и страницей {count, results}. */
+export function unwrapList(data) {
+  if (Array.isArray(data)) return data
+  if (data && Array.isArray(data.results)) return data.results
+  return []
 }

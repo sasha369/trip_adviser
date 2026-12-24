@@ -3,12 +3,12 @@ import ReactDOM from 'react-dom/client'
 import { RouterProvider } from 'react-router'
 import { createBrowserRouter } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { Toaster } from 'sonner'
 import './styles/base.css'
 import './styles/components.css'
 import './i18n'
 import { wireApi } from './api/wiring'
 import { routes } from './routes/routes'
+import { AppToaster } from './components/AppToaster'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -38,7 +38,7 @@ function render() {
     <React.StrictMode>
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
-        <Toaster position="top-center" theme="system" />
+        <AppToaster />
       </QueryClientProvider>
     </React.StrictMode>,
   )

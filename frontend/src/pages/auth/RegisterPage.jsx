@@ -67,12 +67,12 @@ export function RegisterPage() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           error={fields.password}
-          hint="Минимум 8 символов"
+          hint={t('auth.password_hint')}
         />
         <Button type="submit" block loading={submitting}>
           {t('auth.submit_register')}
         </Button>
-        <p className="t-meta" style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
+        <p className="t-meta auth-links">
           <Link to="/login">{t('auth.to_login')}</Link>
         </p>
       </form>

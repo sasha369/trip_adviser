@@ -15,14 +15,12 @@ from .serializers import (
 
 class TripItemsListCreateView(generics.ListCreateAPIView):
     permission_classes = [IsAuthenticated]
-    serializer_class = PackingItem
+    serializer_class = PackingItemSerializer
     pagination_class = None
 
     def get_trip(self) -> Trip:
         return get_object_or_404(
-            Trip,
-            id=self.kwargs["trip_id"],
-            user=self.request.user
+            Trip, id=self.kwargs["trip_id"], user=self.request.user
         )
 
     def get_queryset(self):
@@ -31,16 +29,16 @@ class TripItemsListCreateView(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         serializer.save(trip=self.get_trip())
 
+
 class PackingItemDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = PackingItemSerializer
     permission_classes = [IsAuthenticated]
 
     def get_object(self):
         return get_object_or_404(
-            PackingItem,
-            id=self.kwargs["pk"],
-            trip__user=self.request.user
+            PackingItem, id=self.kwargs["pk"], trip__user=self.request.user
         )
+
 
 class PackingTemplateListCreateView(generics.ListCreateAPIView):
     permission_classes = [IsAuthenticated]
@@ -54,6 +52,7 @@ class PackingTemplateListCreateView(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
+
 
 class PackingTemplateDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [IsAuthenticated]

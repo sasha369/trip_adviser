@@ -6,6 +6,6 @@ export const server = setupServer(...handlers)
 
 /** Переопределение для тестов: /api/trips падает (состояние error на S2). */
 export const failingTrips = () =>
-  http.get('*/api/trips', () =>
+  http.get('*/api/trips/', () =>
     HttpResponse.json({ code: 'internal_error', detail: 'Не удалось загрузить', fields: {} }, { status: 500 }),
   )

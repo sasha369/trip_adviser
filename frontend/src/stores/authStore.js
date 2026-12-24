@@ -13,7 +13,12 @@ export const useAuth = create(
       access: null,
       refresh: null,
       user: null,
-      setSession: ({ access, refresh, user }) => set((s) => ({ access, refresh, user: user ?? s.user })),
+      setSession: ({ access, refresh, user }) =>
+        set((s) => ({
+          access: access !== undefined ? access : s.access,
+          refresh: refresh !== undefined ? refresh : s.refresh,
+          user: user !== undefined ? user : s.user,
+        })),
       logout: () => set({ access: null, refresh: null, user: null }),
     }),
     { name: 'trip-planner-auth' },

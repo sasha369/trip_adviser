@@ -6,7 +6,6 @@ from .models import NotificationLog, NotificationPreference
 @admin.register(NotificationLog)
 class LogAdmin(admin.ModelAdmin):
     fields = [
-        "id",
         "user",
         "trip",
         "title",
@@ -19,4 +18,4 @@ class LogAdmin(admin.ModelAdmin):
 
 @admin.register(NotificationPreference)
 class PreferenceAdmin(admin.ModelAdmin):
-    fields = ["id", "user", "email_enabled", "push_enabled", "reminder_offset_seconds"]
+    fields = ["user", "email_enabled", "push_enabled", "reminder_offset_seconds"]

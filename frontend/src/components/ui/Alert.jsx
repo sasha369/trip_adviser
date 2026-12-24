@@ -1,4 +1,8 @@
-export function Alert({ kind = 'error', title, children }) {
+import { Icon } from './Icon'
+
+const ICONS = { error: 'alert', success: 'check', warning: 'alert', info: 'info' }
+
+export function Alert({ kind = 'error', title, children, action }) {
   return (
     <div
       className={`alert alert--${kind}`}
@@ -6,12 +10,13 @@ export function Alert({ kind = 'error', title, children }) {
       {...(kind === 'error' ? { 'aria-live': 'assertive' } : { 'aria-live': 'polite' })}
     >
       <span className="alert__icon" aria-hidden="true">
-        {kind === 'error' ? '⚠' : '✓'}
+        <Icon name={ICONS[kind] ?? 'alert'} size={18} />
       </span>
-      <div>
-        {title && <p className="t-label">{title}</p>}
-        {children && <p className="t-meta">{children}</p>}
+      <div className="alert__content">
+        {title && <p className="t-label alert__title">{title}</p>}
+        {children && <div className="t-meta alert__text">{children}</div>}
       </div>
+      {action && <div className="alert__action">{action}</div>}
     </div>
   )
 }

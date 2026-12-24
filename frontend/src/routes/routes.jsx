@@ -4,6 +4,8 @@ import { RegisterPage } from '../pages/auth/RegisterPage'
 import { ResetRequestPage } from '../pages/auth/ResetRequestPage'
 import { ResetConfirmPage } from '../pages/auth/ResetConfirmPage'
 import { HomePage } from '../pages/HomePage'
+import { TripPage } from '../pages/TripPage'
+import { ProfilePage } from '../pages/ProfilePage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 
 /**
@@ -50,6 +52,22 @@ export const routes = [
     element: (
       <RequireAuth>
         <HomePage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/profile',
+    element: (
+      <RequireAuth>
+        <ProfilePage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/trips/:tripId/:tab?',
+    element: (
+      <RequireAuth>
+        <TripPage />
       </RequireAuth>
     ),
   },

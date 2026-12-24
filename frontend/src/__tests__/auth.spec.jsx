@@ -15,7 +15,7 @@ describe('S1 · вход/регистрация/восстановление (de
 
     // успешный вход → S2 с пустым состоянием (критерий: переход на S2)
     await screen.findByText('Нет путешествий', {}, { timeout: 3000 })
-    expect(screen.getByRole('banner')).toHaveTextContent('Trip Planner')
+    expect(screen.getByRole('banner')).toHaveTextContent('Trip Adviser')
   })
 
   it('неверные креды: инлайн/alert-ошибка, пользователь остаётся на S1', async () => {

@@ -1,4 +1,5 @@
 from celery import shared_task
+from django.utils.translation import gettext as _
 
 from .models import Media
 from .thumbnails import make_thumbnail
@@ -27,7 +28,7 @@ def generate_thumbnail(media_id):
         thumb = make_thumbnail(source)
 
     if thumb is None:
-        raise ValueError("Не удалось прочитать изображение")
+        raise ValueError(_("Не удалось прочитать изображение"))
 
     media.thumb_path.save(f"{media.pk}.jpg", thumb, save=True)
     return str(media.pk)

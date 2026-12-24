@@ -16,7 +16,7 @@ class Trip(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="trips",
-        verbose_name=_("user"),
+        verbose_name=_("пользователь"),
     )
     title = models.CharField(max_length=200)
     start_date = models.DateField()
@@ -27,20 +27,20 @@ class Trip(models.Model):
         "accounts.Traveler",
         related_name="trips",
         blank=True,
-        verbose_name=_("travelers"),
+        verbose_name=_("путники"),
     )
     STATUS_CHOICES = [
-        ("planned", "planned"),
-        ("active", "active"),
-        ("completed", "completed"),
+        ("planned", _("Запланировано")),
+        ("active", _("Активна")),
+        ("completed", _("Завершена")),
     ]
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="planned")
     status_manual = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["-start_date"]
-        verbose_name = _("Trip")
-        verbose_name_plural = _("Trips")
+        verbose_name = _("Путешествие")
+        verbose_name_plural = _("Путешествия")
 
     def __str__(self) -> str:
         return str(self.title)
@@ -64,7 +64,10 @@ class Day(models.Model):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     trip = models.ForeignKey(
-        Trip, on_delete=models.CASCADE, related_name="days", verbose_name=_("trip")
+        Trip,
+        on_delete=models.CASCADE,
+        related_name="days",
+        verbose_name=_("путешествие"),
     )
     date = models.DateField()
     title = models.CharField(max_length=200, blank=True)
@@ -76,8 +79,8 @@ class Day(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["trip", "date"], name="unique_day_per_trip")
         ]
-        verbose_name = _("Day")
-        verbose_name_plural = _("Days")
+        verbose_name = _("День")
+        verbose_name_plural = _("Дни")
 
     def __str__(self) -> str:
         return str(self.title or self.date)
@@ -89,7 +92,10 @@ class Goal(models.Model):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     day = models.ForeignKey(
-        Day, on_delete=models.CASCADE, related_name="goals", verbose_name=_("day")
+        Day,
+        on_delete=models.CASCADE,
+        related_name="goals",
+        verbose_name=_("день"),
     )
     title = models.CharField(max_length=200)
     description = models.TextField(max_length=2000, blank=True)
@@ -101,8 +107,8 @@ class Goal(models.Model):
 
     class Meta:
         ordering = ["sort_order", "id"]
-        verbose_name = _("Goal")
-        verbose_name_plural = _("Goals")
+        verbose_name = _("Цель")
+        verbose_name_plural = _("Цели")
 
     def __str__(self) -> str:
         return str(self.title)

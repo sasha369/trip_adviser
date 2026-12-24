@@ -188,12 +188,51 @@ CSRF_TRUSTED_ORIGINS = [
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@trip.ru")
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
-    },
-}
+def _env_bool(name: str, default: bool = False) -> bool:
+    value = os.environ.get(name, "").strip().lower()
+    if not value:
+        return default
+    return value in {"1", "true", "yes", "on"}
+
+
+# Имена с нижним подчёркиванием: в Django 6.1 старые EMAIL_* настройки
+# запрещено задавать одновременно с MAILERS.
+_email_host = os.environ.get("EMAIL_HOST", "").strip()
+_email_port = int(os.environ.get("EMAIL_PORT", "465"))
+_email_host_user = os.environ.get("EMAIL_HOST_USER", "").strip()
+_email_host_password = os.environ.get("EMAIL_HOST_PASSWORD", "")
+_email_timeout = int(os.environ.get("EMAIL_TIMEOUT", "10"))
+# Для порта 465 по умолчанию SSL, для 587 — STARTTLS.
+_email_use_ssl = _env_bool("EMAIL_USE_SSL", _email_port == 465)
+_email_use_tls = _env_bool("EMAIL_USE_TLS", _email_port == 587 and not _email_use_ssl)
+DEFAULT_FROM_EMAIL = (
+    os.environ.get("DEFAULT_FROM_EMAIL", "").strip()
+    or _email_host_user
+    or "noreply@trip.ru"
+)
+
+if _email_host:
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+            "OPTIONS": {
+                "host": _email_host,
+                "port": _email_port,
+                "username": _email_host_user or None,
+                "password": _email_host_password or None,
+                "use_ssl": _email_use_ssl,
+                "use_tls": _email_use_tls,
+                "timeout": _email_timeout,
+            },
+        },
+    }
+else:
+    # Без EMAIL_HOST письма не уходят наружу, а печатаются в логи контейнера.
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.console.EmailBackend",
+        },
+    }
 
 CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "redis://127.0.0.1:6379/0")
 CELERY_TIMEZONE = TIME_ZONE

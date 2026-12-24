@@ -3,6 +3,7 @@ import logging
 
 from celery import shared_task
 from celery.exceptions import SoftTimeLimitExceeded
+from django.utils.translation import gettext as _
 
 from .models import TicketExtraction
 from .parsing import parse_ticket_text
@@ -48,7 +49,7 @@ def _source_text(extraction: TicketExtraction) -> str:
                     )
                 return "\n".join(pages)
 
-    raise ValueError("Нет входных данных для распознавания")
+    raise ValueError(_("Нет входных данных для распознавания"))
 
 
 @shared_task(

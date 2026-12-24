@@ -2,6 +2,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils.http import urlsafe_base64_decode
+from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from .models import Traveler, User
@@ -37,7 +38,7 @@ class RegisterSerializer(serializers.ModelSerializer):
     def validate_email(self, value):
         value = value.strip().lower()
         if User.objects.filter(email__iexact=value).exists():
-            raise serializers.ValidationError("Этот email уже зарегистрирован")
+            raise serializers.ValidationError(_("Этот email уже зарегистрирован"))
         return value
 
     def validate(self, attrs):
@@ -86,7 +87,7 @@ class PasswordResetConfirmSerializer(_EmailValidationMixin, serializers.Serializ
             user = None
 
         if not sep or not user or not default_token_generator.check_token(user, token):
-            raise serializers.ValidationError({"token": "Ссылка устарела или неверна"})
+            raise serializers.ValidationError({"token": _("Ссылка устарела или неверна")})
         attrs["user"] = user
         return attrs
 

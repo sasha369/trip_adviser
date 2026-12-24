@@ -3,6 +3,7 @@ from urllib.parse import quote_plus
 
 from core.exceptions import DomainError
 from django.db import transaction
+from django.utils.translation import gettext as _
 
 from .models import Day, Goal, Trip
 
@@ -55,7 +56,7 @@ def update_trip(trip: Trip, data: dict) -> Trip:
         if any(d.goals.exists() for d in dropped):
             raise DomainError(
                 "dates_drop_goal",
-                "В днях за пределами новых дат есть цели - перенесите или удалите их",
+                _("В днях за пределами новых дат есть цели - перенесите или удалите их"),
             )
         for day in dropped:
             day.delete()
@@ -69,7 +70,7 @@ def update_trip(trip: Trip, data: dict) -> Trip:
 def copy_trip(trip: Trip, *, start_date, end_date) -> Trip:
     """Копирование структуры на новые даты, кроме выполнения и билетов"""
     if end_date < start_date:
-        raise DomainError("invalid_dates", "Дата окончания раньше даты начала")
+        raise DomainError("invalid_dates", _("Дата окончания раньше даты начала"))
 
     with transaction.atomic():
         new = Trip.objects.create(
@@ -174,7 +175,7 @@ def update_goal(
         if day.trip_id != goal.day.trip_id:
             raise DomainError(
                 "cross_trip_move",
-                "Цель нельзя перенести в день другой поездки",
+                _("Цель нельзя перенести в день другой поездки"),
                 {"day_id": ["other_trip"]},
             )
         old_day = goal.day

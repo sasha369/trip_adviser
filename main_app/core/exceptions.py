@@ -1,5 +1,6 @@
 import http
 
+from django.utils.translation import gettext as _
 from rest_framework.exceptions import APIException
 from rest_framework.views import exception_handler as drf_handler
 
@@ -43,7 +44,7 @@ def exception_handler(exc, context):
     elif response.status_code == 400 and isinstance(response.data, dict):
         data = {
             "code": "validation_error",
-            "detail": "Ошибка валидации",
+            "detail": _("Ошибка валидации"),
             "fields": response.data,
         }
     else:

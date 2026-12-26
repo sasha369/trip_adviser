@@ -1,0 +1,122 @@
+/*
+ * Design tokens Trip Adviser.
+ * Направление: бумажные карты, билеты и расписания.
+ * Светлая тема — тёплая бумага, тёмная — тёплый charcoal.
+ * Акцент — маршрутный синий; в тёмной теме основная кнопка светлая.
+ */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Color — tёплый charcoal */
+  --color-canvas: #191816;
+  --color-surface: #221f1c;
+  --color-surface-raised: #27231f;
+  --color-surface-muted: #1d1b18;
+  --color-text: #eee9e0;
+  --color-text-secondary: #c7bfb3;
+  --color-text-muted: #a39a8e;
+  --color-border: #38332d;
+  --color-border-strong: #4a443c;
+  --color-primary: #efe9df;
+  --color-primary-hover: #fffaf1;
+  --color-primary-contrast: #1b1916;
+  --color-accent: #93b5dc;
+  --color-accent-soft: rgba(147, 181, 220, 0.16);
+  --color-focus: #a9c7ea;
+  --color-status-planned: #9a9287;
+  --color-status-active: #d8a45e;
+  --color-status-done: #82b590;
+  --color-alert-fg: #efa79f;
+  --color-alert-bg: #2b1d1b;
+  --color-alert-border: #6d3d36;
+  --color-success-bg: #1e2a21;
+  --color-success-border: #3d5a44;
+  --color-warning-bg: #2a2418;
+  --color-warning-border: #5d4c2b;
+  --color-info-bg: #1c2530;
+  --color-info-border: #35475a;
+  --color-overlay: rgba(8, 7, 6, 0.68);
+
+  /* Typography */
+  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --fs-display: 32px;
+  --lh-display: 40px;
+  --fs-heading: 20px;
+  --lh-heading: 28px;
+  --fs-body: 15px;
+  --lh-body: 24px;
+  --fs-label: 14px;
+  --lh-label: 20px;
+  --fs-meta: 13px;
+  --lh-meta: 18px;
+  --fs-small: 12px;
+  --lh-small: 16px;
+
+  /* Spacing (база 4px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 40px;
+  --space-8: 48px;
+  --space-9: 64px;
+
+  /* Radius */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  /* Elevation — тёмная: глубина от ступеней поверхности и hairline */
+  --elevation-card: 0 1px 2px rgba(0, 0, 0, 0.16);
+  --elevation-raised: 0 12px 32px rgba(0, 0, 0, 0.32);
+
+  /* Layout и движение */
+  --page-max: 1200px;
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --motion-slow: 240ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --color-canvas: #f3efe7;
+  --color-surface: #fffdf8;
+  --color-surface-raised: #fffdf8;
+  --color-surface-muted: #f7f3eb;
+  --color-text: #201c17;
+  --color-text-secondary: #524a41;
+  --color-text-muted: #6f665a;
+  --color-border: #ddd6c9;
+  --color-border-strong: #c8bfae;
+  --color-primary: #1f4c75;
+  --color-primary-hover: #163a5c;
+  --color-primary-contrast: #ffffff;
+  --color-accent: #1f4c75;
+  --color-accent-soft: rgba(31, 76, 117, 0.12);
+  --color-focus: #2c6397;
+  --color-status-planned: #6f665b;
+  --color-status-active: #93601f;
+  --color-status-done: #2f6a4a;
+  --color-alert-fg: #9f342a;
+  --color-alert-bg: #fbf0ec;
+  --color-alert-border: #d9a79d;
+  --color-success-bg: #eef5ee;
+  --color-success-border: #b9d2bd;
+  --color-warning-bg: #f9f2e4;
+  --color-warning-border: #dfc797;
+  --color-info-bg: #eef3f8;
+  --color-info-border: #b8cadc;
+  --color-overlay: rgba(32, 28, 23, 0.48);
+
+  --elevation-card: 0 1px 2px rgba(45, 37, 25, 0.05), 0 1px 3px rgba(45, 37, 25, 0.04);
+  --elevation-raised: 0 16px 36px rgba(45, 37, 25, 0.14);
+}

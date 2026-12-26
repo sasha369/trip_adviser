@@ -1,0 +1,169 @@
+name: CD
+
+on:
+    push:
+        tags: ["v*.*.*"]
+    workflow_dispatch:
+
+env:
+    REGISTRY: ghcr.io
+
+jobs:
+    build-push:
+        # При ручном запуске (workflow_dispatch) образы не пересобираем:
+        # просто перегенерируем .env на сервере и перезапускаем контейнеры.
+        if: github.event_name != 'workflow_dispatch'
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            packages: write
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses : docker/setup-buildx-action@v3
+
+            - name: Login to ghcr.io
+              uses: docker/login-action@v3
+              with:
+                registry: ${{ env.REGISTRY }}
+                username: ${{ github.actor }}
+                password: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Frontend image tags
+              id: fe_meta
+              uses: docker/metadata-action@v5
+              with:
+                images: ${{ env.REGISTRY }}/${{ github.repository_owner  }}/tripadv-frontend
+                tags: |
+                    type=ref,event=tag
+                    type=raw,value=latest
+
+            - name: Build and push frontend
+              uses: docker/build-push-action@v6
+              with:
+                context: ./frontend
+                push: true
+                tags: ${{ steps.fe_meta.outputs.tags }}
+                labels: ${{ steps.fe_meta.outputs.labels }}
+                cache-from: type=gha
+                cache-to: type=gha,mode=max
+
+            - name: Backend image tags
+              id: be_meta
+              uses: docker/metadata-action@v5
+              with:
+                images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/tripadv-backend
+                tags: |
+                    type=ref,event=tag
+                    type=raw,value=latest
+
+            - name: Build and push backend
+              uses: docker/build-push-action@v6
+              with:
+                context: .
+                file: main_app/Dockerfile
+                push: true
+                tags: ${{ steps.be_meta.outputs.tags }}
+                labels: ${{ steps.be_meta.outputs.labels }}
+                build-args: |
+                  REQUIREMENTS_FILE=prod.txt
+                cache-from: type=gha
+                cache-to: type=gha,mode=max
+
+    deploy:
+        runs-on: ubuntu-latest
+        needs: [build-push]
+        # Запускаем и когда build-push пропущен (ручной workflow_dispatch),
+        # но не при его падении/отмене.
+        if: ${{ !cancelled() && needs.build-push.result != 'failure' }}
+        permissions:
+          packages: read
+        env:
+            DJANGO_SECRET: ${{ secrets.DJANGO_SECRET }}
+            DB_NAME: ${{ secrets.DB_NAME }}
+            DB_USER: ${{ secrets.DB_USER }}
+            DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+            ALLOWED_HOSTS: ${{ secrets.ALLOWED_HOSTS }}
+            CSRF_TRUSTED_ORIGINS: ${{ secrets.CSRF_TRUSTED_ORIGINS }}
+            VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+            VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+            CELERY_BROKER_URL: ${{ secrets.CELERY_BROKER_URL }}
+            SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+            SENTRY_ENVIRONMENT: ${{ secrets.SENTRY_ENVIRONMENT }}
+            SENTRY_RELEASE: ${{ secrets.SENTRY_RELEASE }}
+            SENTRY_TRACES_SAMPLE_RATE: ${{ secrets.SENTRY_TRACES_SAMPLE_RATE }}
+            EMAIL_HOST: ${{ secrets.EMAIL_HOST }}
+            EMAIL_PORT: ${{ secrets.EMAIL_PORT }}
+            EMAIL_HOST_USER: ${{ secrets.EMAIL_HOST_USER }}
+            EMAIL_HOST_PASSWORD: ${{ secrets.EMAIL_HOST_PASSWORD }}
+            EMAIL_USE_SSL: ${{ secrets.EMAIL_USE_SSL }}
+            EMAIL_USE_TLS: ${{ secrets.EMAIL_USE_TLS }}
+            EMAIL_TIMEOUT: ${{ secrets.EMAIL_TIMEOUT }}
+            DEFAULT_FROM_EMAIL: ${{ secrets.DEFAULT_FROM_EMAIL }}
+            GLITCHTIP_DB_PASSWORD: ${{ secrets.GLITCHTIP_DB_PASSWORD }}
+            GLITCHTIP_SECRET_KEY: ${{ secrets.GLITCHTIP_SECRET_KEY }}
+            GLITCHTIP_DOMAIN: ${{ secrets.GLITCHTIP_DOMAIN }}
+            GLITCHTIP_PORT: ${{ secrets.GLITCHTIP_PORT }}
+            GLITCHTIP_FROM_EMAIL: ${{ secrets.GLITCHTIP_FROM_EMAIL }}
+        steps:
+            - name: Deploy to VM
+              uses: appleboy/ssh-action@v1
+              with:
+                host: ${{ secrets.SSH_HOST }}
+                username: ${{ secrets.SSH_USER }}
+                key: ${{ secrets.SSH_PRIVATE_KEY }}
+                envs: "DJANGO_SECRET,DB_NAME,DB_USER,DB_PASSWORD,ALLOWED_HOSTS,CSRF_TRUSTED_ORIGINS,VAPID_PUBLIC_KEY,VAPID_PRIVATE_KEY,CELERY_BROKER_URL,SENTRY_DSN,SENTRY_ENVIRONMENT,SENTRY_RELEASE,SENTRY_TRACES_SAMPLE_RATE,EMAIL_HOST,EMAIL_PORT,EMAIL_HOST_USER,EMAIL_HOST_PASSWORD,EMAIL_USE_SSL,EMAIL_USE_TLS,EMAIL_TIMEOUT,DEFAULT_FROM_EMAIL,GLITCHTIP_DB_PASSWORD,GLITCHTIP_SECRET_KEY,GLITCHTIP_DOMAIN,GLITCHTIP_PORT,GLITCHTIP_FROM_EMAIL"
+                script: |
+                    set -e
+                    cd /opt/trip_adviser
+                    git fetch origin && git reset --hard origin/main
+
+                    # Проверяем, что обязательные секреты заданы в GitHub
+                    for var in DJANGO_SECRET DB_PASSWORD ALLOWED_HOSTS CSRF_TRUSTED_ORIGINS \
+                               VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY \
+                               GLITCHTIP_DB_PASSWORD GLITCHTIP_SECRET_KEY; do
+                      eval "value=\${$var:-}"
+                      if [ -z "$value" ]; then
+                        echo "Missing required GitHub secret: $var" >&2
+                        exit 1
+                      fi
+                    done
+
+                    # Собираем .env из секретов GitHub (значения со значениями по умолчанию для опциональных)
+                    umask 077
+                    cat > .env <<EOF
+                    # Сгенерировано GitHub Actions (тег ${SENTRY_RELEASE:-unknown})
+                    DJANGO_SECRET=${DJANGO_SECRET}
+                    DB_NAME=${DB_NAME:-django_db}
+                    DB_USER=${DB_USER:-user_db}
+                    DB_PASSWORD=${DB_PASSWORD}
+                    ALLOWED_HOSTS=${ALLOWED_HOSTS}
+                    CSRF_TRUSTED_ORIGINS=${CSRF_TRUSTED_ORIGINS}
+                    VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY}
+                    VAPID_PRIVATE_KEY=${VAPID_PRIVATE_KEY}
+                    CELERY_BROKER_URL=${CELERY_BROKER_URL:-redis://redis:6379/0}
+                    SENTRY_DSN=${SENTRY_DSN:-}
+                    SENTRY_ENVIRONMENT=${SENTRY_ENVIRONMENT:-production}
+                    SENTRY_RELEASE=${SENTRY_RELEASE:-}
+                    SENTRY_TRACES_SAMPLE_RATE=${SENTRY_TRACES_SAMPLE_RATE:-0.1}
+                    EMAIL_HOST=${EMAIL_HOST:-}
+                    EMAIL_PORT=${EMAIL_PORT:-465}
+                    EMAIL_HOST_USER=${EMAIL_HOST_USER:-}
+                    EMAIL_HOST_PASSWORD=${EMAIL_HOST_PASSWORD:-}
+                    EMAIL_USE_SSL=${EMAIL_USE_SSL:-}
+                    EMAIL_USE_TLS=${EMAIL_USE_TLS:-}
+                    EMAIL_TIMEOUT=${EMAIL_TIMEOUT:-10}
+                    DEFAULT_FROM_EMAIL=${DEFAULT_FROM_EMAIL:-}
+                    GLITCHTIP_DB_PASSWORD=${GLITCHTIP_DB_PASSWORD}
+                    GLITCHTIP_SECRET_KEY=${GLITCHTIP_SECRET_KEY}
+                    GLITCHTIP_DOMAIN=${GLITCHTIP_DOMAIN:-http://localhost:8080}
+                    GLITCHTIP_PORT=${GLITCHTIP_PORT:-8080}
+                    GLITCHTIP_FROM_EMAIL=${GLITCHTIP_FROM_EMAIL:-sentry@example.com}
+                    EOF
+                    chmod 600 .env
+
+                    echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+                    docker compose pull
+                    docker compose up -d --remove-orphans
+                    docker image prune -f

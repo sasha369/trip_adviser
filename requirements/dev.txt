@@ -1,0 +1,13 @@
+django==6.1.2
+django-webpush==0.3.6
+psycopg2-binary==2.9.12
+gunicorn==26.2.0
+python-dotenv==1.2.4
+djangorestframework==3.18.3
+djangorestframework-simplejwt==5.5.1
+celery[redis]==5.6.3
+sentry-sdk==2.73.0
+python-json-logger==4.2.0
+pillow==13.0.0
+pytesseract==0.3.13
+pymupdf==2.2
